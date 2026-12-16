@@ -1,19 +1,17 @@
-I'm starting a 30-day series: Google Cloud Professional Data Engineer, from the basics to exam-ready.
+I'm starting a 30-day public study guide: Google Cloud Professional Data Engineer, from the basics to exam-ready.
 
-Two posts a day: a lesson in the morning and exam-style practice in the afternoon.
+Day 1 is about how the exam thinks. Spoiler: it's not memorizing services. It's a design review in disguise.
 
-Day 1 is about what the exam really tests. Spoiler: it's not memorizing services.
-
-→ Every question is a business scenario with 2 obviously wrong answers and 2 close ones
-→ The right answer meets every requirement, usually with the least operational effort
-→ When two options work, managed and serverless tends to win
-→ Read the last sentence of the question first: cheapest? fastest? least maintenance?
+→ Every question is a scenario, a set of constraints and a goal hidden in the last sentence
+→ Eliminate first: any option that breaks one constraint is out
+→ When two answers both work, managed and serverless usually wins
+→ Watch for answers that work but add components nobody asked for
 → Keep a mistakes log. It's the most underrated study tool
 
-There's also a 10-question self-assessment to find your gaps before you start.
+The guide includes a decision table of scenario signals (existing Spark → Dataproc, global relational → Spanner, and more), questions after every section, and a diagnostic to find your gaps.
 
 Are you preparing for a cloud data certification? Which one?
 
-Follow along: https://leoengufmg.github.io/cloud-data-blog/gcp-pde-30-days/
+Read it here: https://leoengufmg.github.io/cloud-data-blog/gcp-pde-30-days/
 
 #DataEngineering #GoogleCloud #GCP #Certification #BigQuery
