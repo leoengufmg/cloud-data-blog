@@ -118,6 +118,14 @@ Section anchors are the heading in lowercase with spaces as hyphens and punctuat
 
 120 to 220 words: a hook line, 3 to 5 short takeaways (use → as bullets), a question to readers, the link `https://leoengufmg.github.io/cloud-data-blog/gcp-pde-30-days/`, and 3 to 5 hashtags.
 
+## Adding a new track
+
+1. Add the track to `_data/tracks.yml` (id, name, short, provider, status, days, url, roadmap, summary, stages).
+2. Add its day-by-day plan as `_data/<roadmap>.yml`, with the same fields as `pde_roadmap.yml` (day, stage, level, lesson, practice).
+3. Add a page like `gcp-pde-30-days.html` with `layout: track`, `track: <id>` and a `permalink` matching the track's `url`.
+4. Guides for the track use `series: <id>` in their front matter.
+5. Set `status: active` when it starts publishing, `done` when every day is out.
+
 ## Languages
 
 English is primary. Spanish (`es`), Portuguese (`pt`) and Chinese (`zh`) versions come later, as translations of merged English guides with `lang` and `categories` set to the language code.
