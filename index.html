@@ -4,18 +4,25 @@ title: Home
 body_class: home
 ---
 {% assign posts = site.posts | where: "lang", "en" %}
+{% assign featured = site.data.tracks | where: "status", "active" | first %}
 
 <section class="home-hero">
   <div class="wrap">
     <p class="hero-intro">Leonardo RA, data engineer</p>
-    <h1 class="hero-title">Google Cloud Professional Data Engineer, one day at a time.</h1>
-    <p class="hero-lead">A 30-day public study guide. Each day explains one part of the exam the way it is used on real data platforms, then tests it with original exam-style questions.</p>
+    <h1 class="hero-title">Cloud and data certifications, one day at a time.</h1>
+    <p class="hero-lead">Public study guides for data engineers. Each day explains one exam topic the way it's used on real data platforms, then tests it with original exam-style questions.</p>
+    {% if featured %}
+    {% assign featured_posts = site.posts | where: "series", featured.id | where: "lang", "en" | sort: "series_day" %}
+    {% assign first = featured_posts | first %}
     <div class="hero-actions">
-      {% assign first = posts | where: "series_day", 1 | first %}
-      {% if first %}<a class="btn btn-primary" href="{{ first.url | relative_url }}">Start with Day 1</a>{% endif %}
-      <a class="btn btn-ghost" href="{{ '/gcp-pde-30-days/' | relative_url }}">See the full plan</a>
+      {% if first %}<a class="btn btn-primary" href="{{ first.url | relative_url }}">Start {{ featured.short }}, Day 1</a>{% endif %}
+      <a class="btn btn-ghost" href="{{ '/tracks/' | relative_url }}">Browse all tracks</a>
     </div>
-    {% include pipeline.html %}
+    <div class="featured-track">
+      <p class="featured-label">Now publishing: <a href="{{ featured.url | relative_url }}">{{ featured.name }} in {{ featured.days }} days</a></p>
+      {% include pipeline.html track=featured %}
+    </div>
+    {% endif %}
   </div>
 </section>
 
@@ -23,11 +30,15 @@ body_class: home
   <h2 class="section-title">Latest guides</h2>
   <ol class="guide-list">
     {% for post in posts limit: 6 %}
-    {% assign d = site.data.pde_roadmap | where: "day", post.series_day | first %}
-    <li class="guide-item stage--{{ d.stage | default: 'foundations' }}">
+    {% assign t = site.data.tracks | where: "id", post.series | first %}
+    {% assign roadmap = site.data[t.roadmap] %}
+    {% assign d = roadmap | where: "day", post.series_day | first %}
+    {% assign st = t.stages | where: "id", d.stage | first %}
+    <li class="guide-item stage--{{ st.tone | default: 'foundations' }}">
       <a href="{{ post.url | relative_url }}">
         <span class="guide-day">{% if post.series_day %}Day {{ post.series_day }}{% endif %}</span>
         <span class="guide-body">
+          {% if t %}<em class="guide-track">{{ t.short }}</em>{% endif %}
           <strong>{{ post.title | escape }}</strong>
           {% if post.description %}<span>{{ post.description }}</span>{% endif %}
         </span>
@@ -37,10 +48,15 @@ body_class: home
   </ol>
 </section>
 
+<section class="wrap tracks-home" id="tracks">
+  <h2 class="section-title">Tracks</h2>
+  {% include track-cards.html %}
+</section>
+
 <section class="wrap how">
   <h2 class="section-title">How each guide works</h2>
   <ol class="how-steps">
-    <li><strong>Learn the concept</strong><span>Plain explanations, diagrams and decision tables grounded in how teams actually build on Google Cloud.</span></li>
+    <li><strong>Learn the concept</strong><span>Plain explanations, diagrams and decision tables grounded in how teams actually build on the cloud.</span></li>
     <li><strong>Check yourself as you go</strong><span>Every section ends with an exam-style question that links back to what you just read.</span></li>
     <li><strong>Close the gaps</strong><span>A practice set at the end of each day, with answers that explain why the other options are wrong.</span></li>
   </ol>

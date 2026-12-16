@@ -2,8 +2,10 @@
 layout: default
 body_class: post
 ---
-{% assign d = site.data.pde_roadmap | where: "day", page.series_day | first %}
-{% assign stage = site.stages | where: "id", d.stage | first %}
+{% assign track = site.data.tracks | where: "id", page.series | first %}
+{% assign roadmap = site.data[track.roadmap] %}
+{% assign d = roadmap | where: "day", page.series_day | first %}
+{% assign stage = track.stages | where: "id", d.stage | first %}
 {% assign words = content | strip_html | number_of_words %}
 {% assign minutes = words | divided_by: 220 | plus: 1 %}
 {% assign series_posts = site.posts | where: "series", page.series | where: "lang", page.lang | sort: "series_day" %}
@@ -11,15 +13,15 @@ body_class: post
 {% assign next_day = page.series_day | plus: 1 %}
 {% assign prev_post = series_posts | where: "series_day", prev_day | first %}
 {% assign next_post = series_posts | where: "series_day", next_day | first %}
-{% assign next_plan = site.data.pde_roadmap | where: "day", next_day | first %}
+{% assign next_plan = roadmap | where: "day", next_day | first %}
 
 <div class="reading-progress" aria-hidden="true"><span></span></div>
 
-<header class="post-hero stage--{{ d.stage | default: 'foundations' }}">
+<header class="post-hero stage--{{ stage.tone | default: 'foundations' }}">
   <div class="wrap">
     {% if page.series_day %}
     <p class="post-kicker">
-      <a href="{{ '/gcp-pde-30-days/' | relative_url }}">GCP Professional Data Engineer in 30 days</a>
+      <a href="{{ track.url | relative_url }}">{{ track.name }} in {{ track.days }} days</a>
     </p>
     <div class="day-badge">
       <span class="day-num">Day {{ page.series_day }}</span>
@@ -33,7 +35,7 @@ body_class: post
       {% if page.domains %}<li>Exam domain: {{ page.domains | join: ", " }}</li>{% endif %}
       <li><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time></li>
     </ul>
-    {% if page.series_day %}{% include pipeline.html compact=true current=page.series_day %}{% endif %}
+    {% if page.series_day and track %}{% include pipeline.html track=track compact=true current=page.series_day %}{% endif %}
   </div>
 </header>
 
@@ -50,7 +52,7 @@ body_class: post
       <div class="author-avatar" aria-hidden="true">LR</div>
       <div>
         <p class="author-name">Written by {{ site.author }}</p>
-        <p>Data engineer building scalable data platforms and pipelines with Python, SQL and the cloud. This series is my public study guide for the Google Cloud Professional Data Engineer certification.</p>
+        <p>Data engineer building scalable data platforms and pipelines with Python, SQL and the cloud. I publish these guides as public study notes for the certifications I prepare.</p>
         <p><a href="https://github.com/{{ site.github_username }}">Follow on GitHub</a></p>
       </div>
     </section>
