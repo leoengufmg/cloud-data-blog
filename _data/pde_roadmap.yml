@@ -9,7 +9,7 @@
   stage: foundations
   level: Beginner
   lesson: Resource hierarchy, IAM and billing for data teams
-  topics: [Organizations, folders and projects, IAM roles and service accounts, Regions, zones and multi-regions, Budgets, labels and cost visibility]
+  topics: ["Organizations, folders and projects", IAM roles and service accounts, "Regions, zones and multi-regions", "Budgets, labels and cost visibility"]
 - day: 3
   stage: foundations
   level: Beginner

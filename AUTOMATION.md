@@ -73,10 +73,10 @@ Callouts (`callout-key`, `callout-tip` or `callout-trap`):
 
 Labels: `**Key idea.**`, `**Exam tip.**`, `**Common trap.**`
 
-Flow diagram (a linear sequence of 3 to 6 steps). Add `class="stage--ingest"` (or foundations, storage, advanced, exam) to an `li` to color it:
+Flow diagram (a linear sequence of 3 to 6 steps). Add `class="stage--ingest"` (or foundations, storage, advanced, exam) to an `li` to color it, or `step-1`, `step-2`, `step-3` for a muted-to-accent progression:
 
 ```html
-<figure class="diagram">
+<figure class="diagram" markdown="0">
 <ol class="flow">
 <li><strong>Step</strong><span>Short description</span></li>
 <li><strong>Step</strong><span>Short description</span></li>
@@ -85,10 +85,10 @@ Flow diagram (a linear sequence of 3 to 6 steps). Add `class="stage--ingest"` (o
 </figure>
 ```
 
-Architecture diagram (columns left to right, 3 to 6 columns, 1 to 4 boxes each):
+Architecture diagram (columns left to right, 3 to 6 columns, 1 to 4 boxes each; keep the column order consistent with any lifecycle flow in the same article):
 
 ```html
-<figure class="diagram">
+<figure class="diagram" markdown="0">
 <div class="arch">
 <div class="arch-col">
 <p class="arch-head">Sources</p>
@@ -105,7 +105,9 @@ Architecture diagram (columns left to right, 3 to 6 columns, 1 to 4 boxes each):
 
 For diagrams that branch, use a fenced `mermaid` code block (`flowchart LR` or `TD`, at most 8 nodes, short labels), followed by `<p class="diagram-caption">…</p>`.
 
-Tables: standard Markdown tables. Bold the service names in the first column.
+Always keep `markdown="0"` on `<figure class="diagram">`: it tells Jekyll to leave the diagram's HTML untouched, so it renders exactly as designed. Keep flow box descriptions under about 60 characters.
+
+Tables: standard Markdown tables, at most 5 columns, short phrases in cells. Put the service in the first column, in bold.
 
 ### Writing rules
 
@@ -113,11 +115,19 @@ Tables: standard Markdown tables. Bold the service names in the first column.
 - All examples and scenarios are **original**. Never copy or paraphrase questions from real exams, exam dumps or paid practice tests, and never reproduce text from Google documentation or other sources.
 - Only state facts about Google Cloud you are confident are current. If something may have changed (prices, quotas, product names, exam format), say so and point to the official docs.
 - Do not invent statistics or quotes.
+- Don't describe diagrams by direction ("to the right"); on mobile they stack vertically.
+
+### UX/UI review (required before opening the PR)
+
+1. Render a preview: `pip install markdown pyyaml playwright` (and `python -m playwright install chromium` if needed), then `python3 tools/preview.py _posts/<file>.md --out /tmp/preview`. It writes desktop and mobile screenshots.
+2. Ask a **separate reviewer agent** (one that did not write the article) to review the screenshots and the source against `tools/UX_REVIEW.md`.
+3. Fix every FAIL, re-render, and review again. At most 3 rounds.
+4. Open the PR only when the reviewer answers **APPROVED**. Put a short summary of the review in the PR body.
 
 ### Pull request
 
 - Title: `PDE Day NN: <article title>`
-- Body: a 2-line summary, then a `## LinkedIn` section with the full LinkedIn text, ready to copy.
+- Body: a 2-line summary, a `## UX review` section (verdict and what was fixed), then a `## LinkedIn` section with the full LinkedIn text, ready to copy.
 
 ### LinkedIn text
 
