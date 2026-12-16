@@ -1,153 +1,152 @@
 # GCP Professional Data Engineer in 30 days: the series plan.
-# Each day publishes one study guide: lessons with built-in practice questions.
-# lesson = guide title, practice = focus of the practice set inside the guide.
+# Each day is one article on one theme. lesson = the theme, topics = what the article covers.
 - day: 1
   stage: foundations
   level: Beginner
-  lesson: How the PDE exam thinks, and how to prepare for it
-  practice: "Diagnostic: find your gaps across all five domains"
+  lesson: "The Google Cloud data landscape: how the pieces fit"
+  topics: [The data lifecycle on Google Cloud, Which service fits each stage, Managed vs serverless, An end-to-end example, How it maps to the PDE exam]
 - day: 2
   stage: foundations
   level: Beginner
-  lesson: "GCP fundamentals for data: projects, IAM, regions, billing"
-  practice: "Scenario: set up a project and roles for a data team"
+  lesson: Resource hierarchy, IAM and billing for data teams
+  topics: [Organizations, folders and projects, IAM roles and service accounts, Regions, zones and multi-regions, Budgets, labels and cost visibility]
 - day: 3
   stage: foundations
   level: Beginner
-  lesson: "Cloud Storage: classes, lifecycle, data lakes"
-  practice: Pick the right storage class for 5 workloads
+  lesson: Cloud Storage as the foundation of a data lake
+  topics: [Buckets and locations, Storage classes, Lifecycle and retention policies, Access control, File formats for analytics]
 - day: 4
   stage: foundations
   level: Beginner
-  lesson: "Core concepts: batch vs streaming, ETL vs ELT, OLTP vs OLAP"
-  practice: Classify 6 real-world pipelines
+  lesson: "Data processing patterns: batch, streaming, ETL and ELT"
+  topics: [Batch vs streaming, ETL vs ELT, OLTP vs OLAP, Idempotency and reprocessing, Choosing a pattern]
 - day: 5
   stage: foundations
   level: Beginner
-  lesson: "BigQuery I: architecture, datasets, pricing models"
-  practice: Estimate the cost of a query workload
+  lesson: BigQuery architecture and pricing
+  topics: [Separation of storage and compute, Datasets and tables, Loading vs streaming vs external tables, On-demand vs capacity pricing, Slots]
 - day: 6
   stage: foundations
   level: Beginner
-  lesson: "BigQuery II: partitioning and clustering"
-  practice: Optimize a slow, expensive table
+  lesson: "BigQuery performance: partitioning and clustering"
+  topics: [Partitioning options, Clustering, Writing efficient queries, Cost controls]
 - day: 7
   stage: foundations
   level: Beginner
-  lesson: Week 1 recap
-  practice: 15-question quiz with explanations
+  lesson: "Case study: a first analytics platform on Google Cloud"
+  topics: [Requirements, Landing zone in Cloud Storage, Modeling in BigQuery, Access and cost, What we would change at scale]
 - day: 8
   stage: ingest
   level: Intermediate
-  lesson: "Pub/Sub: topics, subscriptions, ordering, exactly-once, dead-letter"
-  practice: Design a reliable event ingestion flow
+  lesson: "Pub/Sub: reliable event ingestion"
+  topics: [Topics and subscriptions, Push vs pull, Ordering and exactly-once delivery, Dead-letter topics and retention, Pub/Sub vs alternatives]
 - day: 9
   stage: ingest
   level: Intermediate
-  lesson: "Dataflow and Apache Beam I: pipelines and transforms"
-  practice: Read a Beam pipeline and spot the bug
+  lesson: Dataflow and Apache Beam fundamentals
+  topics: [The Beam programming model, PCollections and transforms, Runners and autoscaling, Templates, Batch pipelines]
 - day: 10
   stage: ingest
   level: Intermediate
-  lesson: "Dataflow II: windows, watermarks, triggers, late data"
-  practice: Choose the window for 4 streaming use cases
+  lesson: Streaming with Dataflow
+  topics: [Event time vs processing time, Windows, Watermarks and triggers, Late data, Streaming into BigQuery]
 - day: 11
   stage: ingest
   level: Intermediate
-  lesson: "Dataproc: managed Spark, ephemeral clusters, Serverless"
-  practice: "Dataflow or Dataproc? 5 scenarios"
+  lesson: "Dataproc: managed Spark and Hadoop"
+  topics: [Clusters and their lifecycle, Ephemeral clusters, Dataproc Serverless, Storage with Cloud Storage, Dataproc vs Dataflow]
 - day: 12
   stage: ingest
   level: Intermediate
-  lesson: "Ingestion and migration: Datastream, Storage Transfer, BigQuery Data Transfer"
-  practice: Plan an on-prem database migration
+  lesson: Ingestion and migration services
+  topics: [Change data capture with Datastream, Bulk transfers, BigQuery Data Transfer Service, Database migration, Planning a migration]
 - day: 13
   stage: ingest
   level: Intermediate
-  lesson: "Orchestration: Cloud Composer, Workflows, Dataform, Data Fusion"
-  practice: Pick the orchestrator for 4 teams
+  lesson: Orchestrating data pipelines
+  topics: [Cloud Composer, Workflows and Cloud Scheduler, Dataform, Data Fusion, Choosing an orchestrator]
 - day: 14
   stage: ingest
   level: Intermediate
-  lesson: Week 2 recap
-  practice: 15-question quiz with explanations
+  lesson: "Case study: a streaming pipeline from event to dashboard"
+  topics: [Requirements, Ingestion design, Processing and late data, Serving and monitoring, Trade-offs]
 - day: 15
   stage: storage
   level: Intermediate
-  lesson: "Choosing the right database: a decision tree"
-  practice: 8 workloads, 8 storage choices
+  lesson: Choosing the right database on Google Cloud
+  topics: [Access patterns, Relational vs non-relational, Analytical vs transactional, A decision tree]
 - day: 16
   stage: storage
   level: Intermediate
-  lesson: "Bigtable: row key design, hotspotting, performance"
-  practice: Fix a hotspotting row key
+  lesson: "Bigtable: low-latency data at scale"
+  topics: [Data model, Row key design, Hotspotting, Replication, Typical use cases]
 - day: 17
   stage: storage
   level: Intermediate
   lesson: Spanner, Cloud SQL and AlloyDB
-  practice: "Global vs regional: choose for 4 apps"
+  topics: [Cloud SQL, AlloyDB, Spanner, Consistency and scaling, Choosing between them]
 - day: 18
   stage: storage
   level: Intermediate
-  lesson: "BigQuery modeling: denormalization, nested and repeated fields, materialized views"
-  practice: Remodel a star schema for BigQuery
+  lesson: Data modeling in BigQuery
+  topics: [Denormalization, Nested and repeated fields, Star schemas, Materialized views, BI Engine]
 - day: 19
   stage: storage
   level: Intermediate
-  lesson: "Lakehouse and governance: Dataplex, BigLake, data catalog, Analytics Hub"
-  practice: Design governance for a multi-team lake
+  lesson: Lakehouse and data governance
+  topics: [BigLake, Dataplex, Catalog and lineage, Analytics Hub, Data mesh on Google Cloud]
 - day: 20
   stage: storage
   level: Intermediate
-  lesson: "Preparing data for analysis: transformations, Looker, data sharing"
-  practice: Build a reporting layer for a business team
+  lesson: Preparing data for analysis
+  topics: [Transformations with SQL, Data quality, Semantic layers and Looker, Sharing data safely]
 - day: 21
   stage: storage
   level: Intermediate
-  lesson: Week 3 recap
-  practice: 15-question quiz with explanations
+  lesson: "Case study: a storage strategy for a growing company"
+  topics: [Requirements, Mapping workloads to storage, Modeling, Governance, Trade-offs]
 - day: 22
   stage: advanced
   level: Advanced
-  lesson: "Security I: fine-grained IAM, row- and column-level security, policy tags"
-  practice: Lock down PII in a shared dataset
+  lesson: "Data security I: controlling access"
+  topics: [IAM for data, Authorized views, Row-level security, Column-level security and policy tags]
 - day: 23
   stage: advanced
   level: Advanced
-  lesson: "Security II: CMEK and Cloud KMS, Sensitive Data Protection, VPC Service Controls"
-  practice: Meet a compliance requirement end to end
+  lesson: "Data security II: encryption and data protection"
+  topics: [Encryption by default, CMEK and Cloud KMS, Sensitive Data Protection, VPC Service Controls]
 - day: 24
   stage: advanced
   level: Advanced
-  lesson: "Operations and reliability: Monitoring, Logging, alerts, error handling"
-  practice: Debug a failing production pipeline
+  lesson: Operating data pipelines reliably
+  topics: [Monitoring and logging, Alerting, Error handling and dead letters, CI/CD for data, Incident response]
 - day: 25
   stage: advanced
   level: Advanced
-  lesson: "Cost and performance: BigQuery reservations, autoscaling, Spot VMs"
-  practice: Cut a monthly bill without losing SLAs
+  lesson: Cost and performance optimization
+  topics: [BigQuery cost controls, Reservations, Autoscaling, Spot VMs, Storage costs]
 - day: 26
   stage: advanced
   level: Advanced
-  lesson: "ML for data engineers: BigQuery ML, Vertex AI, ML pipelines"
-  practice: Ship a simple model from BigQuery
+  lesson: Machine learning for data engineers
+  topics: [BigQuery ML, Vertex AI, Feature engineering, ML pipelines, Serving predictions]
 - day: 27
   stage: advanced
   level: Advanced
   lesson: High availability and disaster recovery
-  practice: Design DR for a critical pipeline
+  topics: [Regions and multi-regions, RPO and RTO, Backups and snapshots, Replication, DR patterns]
 - day: 28
   stage: advanced
   level: Advanced
-  lesson: "Reference architectures: end-to-end designs"
-  practice: Case study walk-through, exam style
+  lesson: "Reference architecture: a modern data platform"
+  topics: [Ingestion layer, Storage layer, Processing layer, Serving layer, Governance and operations]
 - day: 29
   stage: exam
   level: Exam prep
-  lesson: "Mock exam, part 1: 25 questions"
-  practice: "Mock exam, part 2: 25 questions"
+  lesson: "The trade-offs that matter: a service decision guide"
+  topics: [Storage decisions, Processing decisions, Ingestion decisions, Security decisions, Cost decisions]
 - day: 30
   stage: exam
   level: Exam prep
-  lesson: "Exam-day strategy: time management and common traps"
-  practice: Final checklist and what comes next
+  lesson: "Exam strategy and final review"
+  topics: [How scenario questions are built, Time management, Common traps, Final review checklist, What comes next]
