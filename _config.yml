@@ -1,0 +1,27 @@
+title: Leonardo RA · Data Engineering
+description: >-
+  Practical notes on data engineering, cloud and AI.
+  Current series: GCP Professional Data Engineer in 30 days.
+author: Leonardo RA
+url: "https://leoengufmg.github.io"
+baseurl: "/cloud-data-blog"
+theme: minima
+timezone: America/Santiago
+future: true
+github_username: leoengufmg
+permalink: /:categories/:title/
+excerpt_separator: <!--more-->
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+header_pages:
+  - gcp-pde-30-days.md
+  - about.md
+
+exclude:
+  - AUTOMATION.md
+  - README.md
+  - linkedin/
