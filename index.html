@@ -10,7 +10,7 @@ body_class: home
   <div class="wrap">
     <p class="hero-intro">Leonardo RA, data engineer</p>
     <h1 class="hero-title">Cloud and data certifications, one day at a time.</h1>
-    <p class="hero-lead">Public study guides for data engineers. Each day explains one exam topic the way it's used on real data platforms, then tests it with original exam-style questions.</p>
+    <p class="hero-lead">Public study guides for data engineers. One in-depth article a day, each explaining an exam theme the way it's used on real data platforms.</p>
     {% if featured %}
     {% assign featured_posts = site.posts | where: "series", featured.id | where: "lang", "en" | sort: "series_day" %}
     {% assign first = featured_posts | first %}
@@ -56,8 +56,8 @@ body_class: home
 <section class="wrap how">
   <h2 class="section-title">How each guide works</h2>
   <ol class="how-steps">
-    <li><strong>Learn the concept</strong><span>Plain explanations, diagrams and decision tables grounded in how teams actually build on the cloud.</span></li>
-    <li><strong>Check yourself as you go</strong><span>Every section ends with an exam-style question that links back to what you just read.</span></li>
-    <li><strong>Close the gaps</strong><span>A practice set at the end of each day, with answers that explain why the other options are wrong.</span></li>
+    <li><strong>One theme a day</strong><span>Each article takes a single theme and works through its topics, from the basics to the details that matter in production.</span></li>
+    <li><strong>Visual, not walls of text</strong><span>Architecture diagrams, decision tables and comparisons that show when to choose each service, and when not to.</span></li>
+    <li><strong>Grounded in practice</strong><span>Real-world examples and the trade-offs behind them, with exam notes where they help.</span></li>
   </ol>
 </section>

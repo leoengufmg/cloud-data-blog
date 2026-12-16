@@ -37,7 +37,7 @@ Before data engineering I worked in R&D, validating chip-design software, and ea
 
 ## Why this site
 
-I learn in public. Each [track]({{ '/tracks/' | relative_url }}) turns a certification into day-by-day guides that explain how things work on real data platforms, then test them with original questions.
+I learn in public. Each [track]({{ '/tracks/' | relative_url }}) turns a certification into day-by-day articles that explain how things work on real data platforms.
 
 ## Connect
 
