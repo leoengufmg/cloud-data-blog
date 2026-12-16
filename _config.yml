@@ -2,12 +2,13 @@ title: Leonardo RA
 tagline: Data engineering, cloud and AI
 description: >-
   Day-by-day study guides for cloud and data certifications, written by a working data engineer.
-author: Leonardo RA
+author: Leonardo Andrade
 url: "https://leoengufmg.github.io"
 baseurl: "/cloud-data-blog"
 timezone: America/Santiago
 future: true
 github_username: leoengufmg
+linkedin_url: "https://www.linkedin.com/in/lr-andrade/"
 permalink: /:categories/:title/
 excerpt_separator: <!--more-->
 markdown: kramdown

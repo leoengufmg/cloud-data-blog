@@ -2,15 +2,44 @@
 layout: page
 title: About
 permalink: /about/
-description: Data engineer writing practical, public study guides on data platforms and Google Cloud.
+description: Senior data engineer building data platforms on Azure, Google Cloud and AWS.
 ---
 
-I'm Leonardo, a data engineer focused on building scalable data platforms and pipelines with Python, SQL and the cloud.
+I'm Leonardo Andrade, a senior data engineer. I design and build data platforms on Azure, Google Cloud and AWS: the pipelines, lakehouses and governance that turn raw data into something teams can trust.
 
-This site is where I learn in public. The current series, [GCP Professional Data Engineer in 30 days]({{ '/gcp-pde-30-days/' | relative_url }}), turns the certification's topics into practical guides: how each service works, when to choose it, and how the exam tests it.
+## What I work on
 
-Guides are written in English first. Spanish, Portuguese and Chinese versions will follow.
+- **Pipelines at scale.** Batch and near-real-time pipelines with Apache Spark, Databricks and Airflow, from ingestion to production.
+- **Lakehouse architecture.** Bronze, silver and gold designs with Delta Lake and Unity Catalog, plus Snowflake modeled with dbt.
+- **Cloud migrations.** Moving legacy and on-premises workloads to the cloud, improving performance, lineage and governance along the way.
+- **Infrastructure as code.** Terraform and CI/CD to provision clusters, storage, access and networking, with security built in.
+- **Reliability.** Monitoring, alerting and retries, so pipelines fail loudly and recover fast.
 
-All practice questions are original. They are not taken from, or based on, any real exam.
+Before data engineering I worked in R&D, validating chip-design software, and earlier in embedded systems. I'm an electrical and electronic engineer by training, with degrees from the Federal University of Minas Gerais (UFMG) in Brazil and Huazhong University of Science and Technology (HUST) in China.
 
-Find me on [GitHub](https://github.com/leoengufmg).
+## Toolbox
+
+| Area | Tools |
+| --- | --- |
+| Cloud | Azure, Google Cloud, AWS |
+| Processing | Apache Spark, PySpark, Databricks |
+| Orchestration | Apache Airflow, Azure Data Factory |
+| Storage and modeling | Delta Lake, Unity Catalog, Snowflake, dbt |
+| Engineering | Python, SQL, FastAPI |
+| Infrastructure | Terraform, GitLab CI/CD |
+
+## Certifications
+
+- Databricks Certified Associate Developer for Apache Spark 3.0
+- HashiCorp Certified: Terraform Associate (002)
+- Microsoft Certified: Azure Fundamentals
+- PCEP: Certified Entry-Level Python Programmer
+
+## Why this site
+
+I learn in public. Each [track]({{ '/tracks/' | relative_url }}) turns a certification into day-by-day guides that explain how things work on real data platforms, then test them with original questions.
+
+## Connect
+
+- [LinkedIn]({{ site.linkedin_url }})
+- [GitHub](https://github.com/{{ site.github_username }})
