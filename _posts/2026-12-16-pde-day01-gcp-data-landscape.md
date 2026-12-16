@@ -11,7 +11,7 @@ domains: [All five]
 tags: [gcp, data-engineering, certification]
 ---
 
-Google Cloud has dozens of data products, and the first time you look at the list it's hard to tell which ones matter and how they relate. The good news is that they line up neatly behind the stages every piece of data goes through: it arrives, it gets stored, it gets transformed, someone uses it, and the whole time it has to be secured and governed. This article builds that map. Every later day in the series zooms into one part of it.
+Google Cloud has dozens of data products, and at first it's hard to tell which ones matter and how they relate. They line up neatly, though, behind the stages every piece of data goes through: it arrives, it gets stored, it gets transformed, and someone uses it, all while it's secured and governed. This article builds that map; every later day zooms into one part of it.
 
 <!--more-->
 
@@ -19,12 +19,12 @@ Google Cloud has dozens of data products, and the first time you look at the lis
 
 Almost any data platform, on any cloud, can be described with five stages. Four of them happen in order; the fifth runs across all of them.
 
-<figure class="diagram">
+<figure class="diagram" markdown="0">
 <ol class="flow">
 <li class="stage--ingest"><strong>Ingest</strong><span>Bring data in from apps, databases, files and SaaS tools</span></li>
 <li class="stage--foundations"><strong>Store</strong><span>Keep it in the right shape for how it will be read</span></li>
 <li class="stage--storage"><strong>Process</strong><span>Clean, join, aggregate and enrich it</span></li>
-<li class="stage--exam"><strong>Analyze and serve</strong><span>Dashboards, queries, models and data products</span></li>
+<li class="stage--exam"><strong>Analyze and serve</strong><span>Dashboards, queries and models</span></li>
 </ol>
 <figcaption class="diagram-caption">Governance and security apply to every stage, not just the last one.</figcaption>
 </figure>
@@ -39,13 +39,14 @@ Thinking in stages does two useful things. First, it turns a long product catalo
 
 Data arrives in a few typical shapes, and each shape has a natural entry point on Google Cloud.
 
-| Source | Typical shape | Service to reach for |
+| Service | Source | Shape of the data |
 | --- | --- | --- |
-| Apps, devices, clickstreams | Small events, continuously | **Pub/Sub** |
-| Operational databases | Inserts, updates and deletes | **Datastream** (change data capture) |
-| Files on premises or in another cloud | Large batches | **Storage Transfer Service** (online) or **Transfer Appliance** (offline, very large volumes) |
-| SaaS tools and other warehouses | Scheduled extracts | **BigQuery Data Transfer Service** |
-| Files dropped by partners or jobs | Periodic batches | **Cloud Storage** buckets as a landing zone |
+| **Pub/Sub** | Apps, devices, clickstreams | Small events, continuously |
+| **Datastream** | Operational databases | Inserts, updates and deletes (CDC) |
+| **Storage Transfer Service** | Other clouds, on-premises file systems | Large batches, over the network |
+| **Transfer Appliance** | Data centers with very large volumes | Offline, shipped on a device |
+| **BigQuery Data Transfer Service** | SaaS tools, other warehouses | Scheduled extracts |
+| **Cloud Storage** | Partners and batch jobs | Files dropped in a landing bucket |
 
 **Pub/Sub** is a global messaging service. Producers publish messages to a topic; consumers read them through subscriptions. It decouples the systems that create events from the ones that process them, absorbs traffic spikes, and keeps messages until they're acknowledged. We'll go deep on it on Day 8.
 
@@ -93,12 +94,15 @@ A useful default: if data is already in BigQuery, transform it there with SQL. R
 
 ## Analyze and serve
 
-This is the stage people actually see, and it's mostly built on BigQuery.
+This is the stage people actually see, and it's mostly built on top of BigQuery.
 
-- **BigQuery** answers ad hoc and scheduled analytical queries, and can serve data to other tools.
-- **Looker** adds a governed semantic layer, so "revenue" means the same thing on every dashboard. **Looker Studio** covers lighter, self-service reporting.
-- **BigQuery ML** trains and runs models with SQL, where the data already lives. **Vertex AI** takes over when models need custom code, specialized training or production serving.
-- **Analytics Hub** shares datasets with other teams or organizations without copying them.
+| Service | Use it for | Step up to |
+| --- | --- | --- |
+| **BigQuery** | Ad hoc and scheduled analytical queries | BI Engine for faster dashboards |
+| **Looker Studio** | Lightweight, self-service reports | Looker, for a governed semantic layer |
+| **Looker** | Shared metrics: "revenue" means the same everywhere | Embedded analytics in your own apps |
+| **BigQuery ML** | Training and running models with SQL, where the data lives | Vertex AI for custom code and serving |
+| **Analytics Hub** | Sharing datasets with other teams or companies without copying | Data clean rooms for sensitive sharing |
 
 ## Govern and secure
 
@@ -113,20 +117,20 @@ Governance isn't a final step; it's a set of controls that apply everywhere data
 
 Getting these right early is far cheaper than retrofitting them. Days 19, 22 and 23 cover them in depth.
 
-## Managed vs serverless: the principle behind most choices
+## Managed vs serverless
 
 Across every stage, Google Cloud offers the same spectrum: run it yourself, let Google manage the infrastructure, or let Google remove the infrastructure entirely.
 
-<figure class="diagram">
+<figure class="diagram" markdown="0">
 <ol class="flow">
-<li><strong>Self-managed</strong><span>Your software on Compute Engine VMs. Full control, full responsibility.</span></li>
-<li><strong>Managed</strong><span>Google runs clusters you configure, like Dataproc or Cloud SQL.</span></li>
-<li><strong>Serverless</strong><span>No clusters to size, like BigQuery, Dataflow and Pub/Sub.</span></li>
+<li class="step-1"><strong>Self-managed</strong><span>Your software on VMs. Full control and full responsibility.</span></li>
+<li class="step-2"><strong>Managed</strong><span>Google runs clusters you configure: Dataproc, Cloud SQL.</span></li>
+<li class="step-3"><strong>Serverless</strong><span>Nothing to size: BigQuery, Dataflow, Pub/Sub.</span></li>
 </ol>
-<figcaption class="diagram-caption">Moving right trades control for less operational work.</figcaption>
+<figcaption class="diagram-caption">Moving toward serverless trades control for less operational work.</figcaption>
 </figure>
 
-The further right you go, the less your team spends on patching, scaling and capacity planning. That's why, when two options both meet the requirements, the serverless or managed one is usually the better choice. The exceptions are real, though: existing Spark code favors Dataproc, a specific open-source tool may need a cluster, and a strict cost profile can justify more control.
+The closer you get to serverless, the less your team spends on patching, scaling and capacity planning. That's why, when two options both meet the requirements, the serverless or managed one is usually the better choice. The exceptions are real, though: existing Spark code favors Dataproc, a specific open-source tool may need a cluster, and a strict cost profile can justify more control.
 
 <div class="callout callout-trap" markdown="1">
 **Common trap.** Adding components that the requirements never asked for. A design with five services isn't more robust than one with two if both meet every requirement; it's just more to operate.
@@ -136,7 +140,7 @@ The further right you go, the less your team spends on patching, scaling and cap
 
 Picture an online retailer that wants near-real-time sales dashboards, a nightly view of inventory from its operational database, and a governed place for analysts to explore data. Here's how the stages come together:
 
-<figure class="diagram">
+<figure class="diagram" markdown="0">
 <div class="arch">
 <div class="arch-col">
 <p class="arch-head">Sources</p>
@@ -150,19 +154,20 @@ Picture an online retailer that wants near-real-time sales dashboards, a nightly
 <span class="arch-box">Datastream</span>
 <span class="arch-box">Storage Transfer</span>
 </div>
+<div class="arch-col stage--foundations">
+<p class="arch-head">Store</p>
+<span class="arch-box">Cloud Storage raw zone</span>
+<span class="arch-box">BigQuery raw tables</span>
+</div>
 <div class="arch-col stage--storage">
 <p class="arch-head">Process</p>
 <span class="arch-box">Dataflow streaming</span>
 <span class="arch-box">Dataform SQL models</span>
 <span class="arch-box">Cloud Composer</span>
 </div>
-<div class="arch-col stage--foundations">
-<p class="arch-head">Store</p>
-<span class="arch-box">Cloud Storage raw zone</span>
-<span class="arch-box">BigQuery warehouse</span>
-</div>
 <div class="arch-col stage--exam">
-<p class="arch-head">Serve</p>
+<p class="arch-head">Analyze and serve</p>
+<span class="arch-box">BigQuery curated tables</span>
 <span class="arch-box">Looker dashboards</span>
 <span class="arch-box">BigQuery ML</span>
 </div>
@@ -170,10 +175,10 @@ Picture an online retailer that wants near-real-time sales dashboards, a nightly
 <figcaption class="diagram-caption">Dataplex, IAM and policy tags govern every column of this picture.</figcaption>
 </figure>
 
-1. **Clickstream and order events** go to Pub/Sub. A Dataflow streaming job cleans them, handles late events, and writes to BigQuery within seconds.
+1. **Clickstream and order events** go to Pub/Sub. A Dataflow streaming job cleans them, handles late events, and writes them to BigQuery within seconds.
 2. **The orders database** is replicated by Datastream into BigQuery, so analytics never touches production.
 3. **Partner files** arrive in a Cloud Storage landing bucket, which also keeps a raw copy of everything for reprocessing.
-4. **Dataform** builds the curated tables in BigQuery with SQL, and **Cloud Composer** schedules the nightly models and checks that each step succeeded.
+4. **Dataform** turns raw tables into curated ones with SQL, and **Cloud Composer** schedules the nightly models and checks that each step succeeded.
 5. **Looker** serves dashboards on top of the curated tables; **BigQuery ML** forecasts demand from the same data.
 6. **IAM, policy tags and Dataplex** decide who sees customer data, track lineage, and flag quality problems.
 

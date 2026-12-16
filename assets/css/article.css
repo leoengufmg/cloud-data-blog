@@ -28,3 +28,41 @@
 }
 .prose h2#key-takeaways + ul li { position: relative; padding-left: 1.2rem; margin: .45rem 0; }
 .prose h2#key-takeaways + ul li::before { content: ""; position: absolute; left: 0; top: .6em; width: .45rem; height: .45rem; border-radius: 2px; background: var(--accent); }
+
+/* Defensive: keep diagrams identical whatever the Markdown processor wraps inside them */
+figure.diagram { margin-left: 0; margin-right: 0; }
+.flow li > p, .arch-col > p:not(.arch-head), .arch-box p { margin: 0; }
+.flow li p + p { margin-top: .25rem; }
+.prose .flow li, .prose .arch li { margin: 0; }
+
+/* Review fixes (round 1) */
+.prose .arch-head { margin: 0 0 .15rem; }
+
+/* Flow steps that show a progression from muted to accent */
+.flow .step-1 { --step: #9aa6b8; }
+.flow .step-2 { --step: #6f82e8; }
+.flow .step-3 { --step: var(--accent); }
+
+@media (max-width: 720px) {
+  .flow li + li::before { top: calc(-1.1rem - 3px); }
+}
+
+/* Scrollable tables show a shadow on the edge that has more content */
+.prose table {
+  background:
+    linear-gradient(to right, var(--paper) 30%, rgba(245, 247, 251, 0)) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--paper) 30%, rgba(245, 247, 251, 0)) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(20, 32, 51, .2), transparent) left center / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(20, 32, 51, .2), transparent) right center / 12px 100% no-repeat scroll;
+}
+
+/* Let diagrams use the free space to the right of the text column on wide screens */
+@media (min-width: 1200px) {
+  .post-body figure.diagram { margin-right: -12rem; }
+}
+
+/* "Tomorrow" reads as a next-day card */
+.prose h2#tomorrow + p {
+  padding: 1rem 1.25rem; background: var(--surface); border: 1px dashed var(--line-2); border-radius: var(--radius-m);
+  font-family: var(--font-ui); font-size: 1rem;
+}
