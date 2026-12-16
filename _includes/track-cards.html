@@ -1,0 +1,38 @@
+{% comment %} Grid of all tracks: active ones first, then done, then planned. {% endcomment %}
+{% assign active = site.data.tracks | where: "status", "active" %}
+{% assign done = site.data.tracks | where: "status", "done" %}
+{% assign planned = site.data.tracks | where: "status", "planned" %}
+<ol class="track-grid">
+  {% for t in active %}
+  {% assign track_posts = site.posts | where: "series", t.id | where: "lang", "en" %}
+  <li class="track-card is-active">
+    <a href="{{ t.url | relative_url }}">
+      <span class="track-status">Publishing now</span>
+      <span class="track-provider">{{ t.provider }}</span>
+      <strong class="track-name">{{ t.name }}</strong>
+      <span class="track-summary">{{ t.summary }}</span>
+      <span class="track-progress"><span class="track-bar"><span style="width: {{ track_posts.size | times: 100 | divided_by: t.days }}%"></span></span>{{ track_posts.size }} of {{ t.days }} days</span>
+    </a>
+  </li>
+  {% endfor %}
+  {% for t in done %}
+  <li class="track-card is-done">
+    <a href="{{ t.url | relative_url }}">
+      <span class="track-status">Complete</span>
+      <span class="track-provider">{{ t.provider }}</span>
+      <strong class="track-name">{{ t.name }}</strong>
+      <span class="track-summary">{{ t.summary }}</span>
+    </a>
+  </li>
+  {% endfor %}
+  {% for t in planned %}
+  <li class="track-card is-planned">
+    <div>
+      <span class="track-status">Coming next</span>
+      <span class="track-provider">{{ t.provider }}</span>
+      <strong class="track-name">{{ t.name }}</strong>
+      <span class="track-summary">{{ t.summary }}</span>
+    </div>
+  </li>
+  {% endfor %}
+</ol>

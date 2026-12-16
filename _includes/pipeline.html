@@ -1,22 +1,27 @@
-{% comment %} The 30-day series drawn as a pipeline: five stages, one node per day. Pass current=N to highlight a day. {% endcomment %}
-{% assign series_posts = site.posts | where: "series", "gcp-pde" | where: "lang", "en" %}
+{% comment %}
+  A track drawn as a pipeline: stages of days, one node per day.
+  Params: track (a track from _data/tracks.yml), compact (true for the post header), current (day to highlight).
+{% endcomment %}
+{% assign track = include.track %}
+{% assign roadmap = site.data[track.roadmap] %}
+{% assign track_posts = site.posts | where: "series", track.id | where: "lang", "en" %}
 {% assign published = 0 %}
-{% for d in site.data.pde_roadmap %}{% assign hit = series_posts | where: "series_day", d.day | first %}{% if hit %}{% assign published = published | plus: 1 %}{% endif %}{% endfor %}
-<div class="pipeline{% if include.compact %} pipeline--compact{% endif %}" role="group" aria-label="Series progress: {{ published }} of {{ site.series_total }} days published">
+{% for d in roadmap %}{% assign hit = track_posts | where: "series_day", d.day | first %}{% if hit %}{% assign published = published | plus: 1 %}{% endif %}{% endfor %}
+<div class="pipeline{% if include.compact %} pipeline--compact{% endif %}" role="group" aria-label="{{ track.short }}: {{ published }} of {{ track.days }} days published">
   {% unless include.compact %}
   <div class="pipeline-head">
-    <p class="pipeline-count"><strong>{{ published }}</strong> of {{ site.series_total }} days published</p>
-    <div class="pipeline-bar" aria-hidden="true"><span style="width: {{ published | times: 100 | divided_by: site.series_total }}%"></span></div>
+    <p class="pipeline-count"><strong>{{ published }}</strong> of {{ track.days }} days published</p>
+    <div class="pipeline-bar" aria-hidden="true"><span style="width: {{ published | times: 100 | divided_by: track.days }}%"></span></div>
   </div>
   {% endunless %}
   <ol class="pipeline-stages">
-    {% for s in site.stages %}
-    <li class="stage stage--{{ s.id }}">
+    {% for s in track.stages %}
+    {% assign days = roadmap | where: "stage", s.id %}
+    <li class="stage stage--{{ s.tone }}" style="--days: {{ days.size }}">
       <p class="stage-name">{{ s.name }} <span>Days {{ s.days }}</span></p>
       <ol class="stage-nodes">
-        {% assign days = site.data.pde_roadmap | where: "stage", s.id %}
         {% for d in days %}
-          {% assign p = series_posts | where: "series_day", d.day | first %}
+          {% assign p = track_posts | where: "series_day", d.day | first %}
           <li>
             {% if p %}
             <a class="node is-live{% if include.current == d.day %} is-current{% endif %}" href="{{ p.url | relative_url }}" title="Day {{ d.day }}: {{ d.lesson | escape }}">{{ d.day }}</a>

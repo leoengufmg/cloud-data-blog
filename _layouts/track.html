@@ -1,0 +1,41 @@
+---
+layout: default
+body_class: series
+---
+{% assign track = site.data.tracks | where: "id", page.track | first %}
+{% assign roadmap = site.data[track.roadmap] %}
+{% assign track_posts = site.posts | where: "series", track.id | where: "lang", "en" %}
+
+<section class="series-hero">
+  <div class="wrap">
+    <p class="series-provider"><a href="{{ '/tracks/' | relative_url }}">All tracks</a> <span aria-hidden="true">/</span> {{ track.provider }}</p>
+    <h1>{{ track.name }} in {{ track.days }} days</h1>
+    <p class="lead">{{ track.summary }} Each day teaches one topic and tests it with original exam-style questions. Always confirm the current exam format on the official certification page.</p>
+    {% include pipeline.html track=track %}
+  </div>
+</section>
+
+<div class="wrap series-stages">
+  {% for s in track.stages %}
+  <section class="series-stage stage--{{ s.tone }}" id="{{ s.id }}">
+    <header>
+      <h2>{{ s.name }}</h2>
+      <p>Days {{ s.days }}</p>
+    </header>
+    <ol class="series-days">
+      {% assign days = roadmap | where: "stage", s.id %}
+      {% for d in days %}
+      {% assign p = track_posts | where: "series_day", d.day | first %}
+      <li class="series-day{% if p %} is-live{% endif %}">
+        <span class="series-day-num">{{ d.day }}</span>
+        <div>
+          {% if p %}<a href="{{ p.url | relative_url }}">{{ p.title }}</a>{% else %}<span class="series-day-title">{{ d.lesson }}</span>{% endif %}
+          <p>Practice: {{ d.practice }}</p>
+        </div>
+        <span class="series-day-state">{% if p %}Read{% else %}Coming soon{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</div>

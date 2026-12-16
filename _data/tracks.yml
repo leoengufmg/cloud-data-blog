@@ -1,0 +1,50 @@
+# Certification tracks. Each track is a day-by-day series of study guides.
+# status: active (publishing now), planned (announced), done (complete).
+# roadmap: name of the data file in _data/ with the day-by-day plan.
+# stages: groups of days; tone picks the stage color
+#   (foundations = green, ingest = blue, storage = violet, advanced = rose, exam = amber).
+
+- id: gcp-pde
+  name: Google Cloud Professional Data Engineer
+  short: GCP Professional Data Engineer
+  provider: Google Cloud
+  status: active
+  days: 30
+  url: /gcp-pde-30-days/
+  roadmap: pde_roadmap
+  summary: From Google Cloud basics to exam-ready. Pipelines, storage, BigQuery, security and operations, one guide a day.
+  stages:
+    - id: foundations
+      name: Foundations
+      days: "1–7"
+      tone: foundations
+    - id: ingest
+      name: Ingest and process
+      days: "8–14"
+      tone: ingest
+    - id: storage
+      name: Store and model
+      days: "15–21"
+      tone: storage
+    - id: advanced
+      name: Secure and operate
+      days: "22–28"
+      tone: advanced
+    - id: exam
+      name: Exam ready
+      days: "29–30"
+      tone: exam
+
+- id: gcp-agentic-ai
+  name: Agentic AI on Google Cloud
+  short: Agentic AI on Google Cloud
+  provider: Google Cloud
+  status: planned
+  summary: Designing, building and operating AI agents on Google Cloud, from foundations to production.
+
+- id: dp-700
+  name: "Microsoft Fabric Data Engineer (DP-700)"
+  short: DP-700 Fabric Data Engineer
+  provider: Microsoft
+  status: planned
+  summary: Data engineering on Microsoft Fabric. Lakehouses, pipelines, real-time analytics and governance.

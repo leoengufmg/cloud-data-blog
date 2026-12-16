@@ -1,8 +1,7 @@
 title: Leonardo RA
 tagline: Data engineering, cloud and AI
 description: >-
-  Practical study guides on data engineering and Google Cloud, written by a working data engineer.
-  Current series: GCP Professional Data Engineer in 30 days.
+  Day-by-day study guides for cloud and data certifications, written by a working data engineer.
 author: Leonardo RA
 url: "https://leoengufmg.github.io"
 baseurl: "/cloud-data-blog"
@@ -17,25 +16,6 @@ kramdown:
   hard_wrap: false
   syntax_highlighter: rouge
   parse_block_html: true
-
-series_total: 30
-
-stages:
-  - id: foundations
-    name: Foundations
-    days: "1–7"
-  - id: ingest
-    name: Ingest and process
-    days: "8–14"
-  - id: storage
-    name: Store and model
-    days: "15–21"
-  - id: advanced
-    name: Secure and operate
-    days: "22–28"
-  - id: exam
-    name: Exam ready
-    days: "29–30"
 
 plugins:
   - jekyll-feed

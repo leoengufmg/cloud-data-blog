@@ -5,7 +5,7 @@
       <span class="brand-text"><strong>{{ site.title }}</strong><span>{{ site.tagline }}</span></span>
     </a>
     <nav class="site-nav" aria-label="Main">
-      <a href="{{ '/gcp-pde-30-days/' | relative_url }}"{% if page.url contains 'gcp-pde-30-days' %} aria-current="page"{% endif %}>30-day series</a>
+      <a href="{{ '/tracks/' | relative_url }}"{% if page.layout == 'track' or page.url contains '/tracks/' %} aria-current="page"{% endif %}>Tracks</a>
       <a href="{{ '/about/' | relative_url }}"{% if page.url contains 'about' %} aria-current="page"{% endif %}>About</a>
       <a href="https://github.com/{{ site.github_username }}">GitHub</a>
     </nav>
