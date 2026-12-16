@@ -1,0 +1,71 @@
+---
+layout: default
+body_class: post
+---
+{% assign d = site.data.pde_roadmap | where: "day", page.series_day | first %}
+{% assign stage = site.stages | where: "id", d.stage | first %}
+{% assign words = content | strip_html | number_of_words %}
+{% assign minutes = words | divided_by: 220 | plus: 1 %}
+{% assign series_posts = site.posts | where: "series", page.series | where: "lang", page.lang | sort: "series_day" %}
+{% assign prev_day = page.series_day | minus: 1 %}
+{% assign next_day = page.series_day | plus: 1 %}
+{% assign prev_post = series_posts | where: "series_day", prev_day | first %}
+{% assign next_post = series_posts | where: "series_day", next_day | first %}
+{% assign next_plan = site.data.pde_roadmap | where: "day", next_day | first %}
+
+<div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<header class="post-hero stage--{{ d.stage | default: 'foundations' }}">
+  <div class="wrap">
+    {% if page.series_day %}
+    <p class="post-kicker">
+      <a href="{{ '/gcp-pde-30-days/' | relative_url }}">GCP Professional Data Engineer in 30 days</a>
+    </p>
+    <div class="day-badge">
+      <span class="day-num">Day {{ page.series_day }}</span>
+      <span class="day-stage">{{ stage.name }}</span>
+    </div>
+    {% endif %}
+    <h1 class="post-title">{{ page.title }}</h1>
+    {% if page.description %}<p class="post-lead">{{ page.description }}</p>{% endif %}
+    <ul class="post-meta">
+      <li>{{ minutes }} min read</li>
+      {% if page.domains %}<li>Exam domain: {{ page.domains | join: ", " }}</li>{% endif %}
+      <li><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time></li>
+    </ul>
+    {% if page.series_day %}{% include pipeline.html compact=true current=page.series_day %}{% endif %}
+  </div>
+</header>
+
+<div class="wrap post-grid">
+  <aside class="toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <nav class="toc-list"></nav>
+  </aside>
+
+  <article class="prose post-body">
+    {{ content }}
+
+    <section class="author-card">
+      <div class="author-avatar" aria-hidden="true">LR</div>
+      <div>
+        <p class="author-name">Written by {{ site.author }}</p>
+        <p>Data engineer building scalable data platforms and pipelines with Python, SQL and the cloud. This series is my public study guide for the Google Cloud Professional Data Engineer certification.</p>
+        <p><a href="https://github.com/{{ site.github_username }}">Follow on GitHub</a></p>
+      </div>
+    </section>
+  </article>
+</div>
+
+{% if page.series_day %}
+<nav class="wrap day-nav" aria-label="Series navigation">
+  {% if prev_post %}
+  <a class="day-nav-link prev" href="{{ prev_post.url | relative_url }}"><span>Previous day</span><strong>{{ prev_post.title }}</strong></a>
+  {% else %}<span></span>{% endif %}
+  {% if next_post %}
+  <a class="day-nav-link next" href="{{ next_post.url | relative_url }}"><span>Next day</span><strong>{{ next_post.title }}</strong></a>
+  {% elsif next_plan %}
+  <div class="day-nav-link next is-soon"><span>Coming next: Day {{ next_plan.day }}</span><strong>{{ next_plan.lesson }}</strong></div>
+  {% endif %}
+</nav>
+{% endif %}

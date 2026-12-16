@@ -1,0 +1,13 @@
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="{{ '/' | relative_url }}">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-text"><strong>{{ site.title }}</strong><span>{{ site.tagline }}</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="{{ '/gcp-pde-30-days/' | relative_url }}"{% if page.url contains 'gcp-pde-30-days' %} aria-current="page"{% endif %}>30-day series</a>
+      <a href="{{ '/about/' | relative_url }}"{% if page.url contains 'about' %} aria-current="page"{% endif %}>About</a>
+      <a href="https://github.com/{{ site.github_username }}">GitHub</a>
+    </nav>
+  </div>
+</header>
