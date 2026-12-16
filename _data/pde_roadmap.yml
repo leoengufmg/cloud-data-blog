@@ -1,122 +1,153 @@
 # GCP Professional Data Engineer in 30 days: the series plan.
-# Each day publishes two posts: a lesson and a practice post.
+# Each day publishes one study guide: lessons with built-in practice questions.
+# lesson = guide title, practice = focus of the practice set inside the guide.
 - day: 1
+  stage: foundations
   level: Beginner
-  lesson: The PDE exam and how to prepare
-  practice: "Self-assessment: 10 questions to find your gaps"
+  lesson: How the PDE exam thinks, and how to prepare for it
+  practice: "Diagnostic: find your gaps across all five domains"
 - day: 2
+  stage: foundations
   level: Beginner
   lesson: "GCP fundamentals for data: projects, IAM, regions, billing"
   practice: "Scenario: set up a project and roles for a data team"
 - day: 3
+  stage: foundations
   level: Beginner
   lesson: "Cloud Storage: classes, lifecycle, data lakes"
   practice: Pick the right storage class for 5 workloads
 - day: 4
+  stage: foundations
   level: Beginner
   lesson: "Core concepts: batch vs streaming, ETL vs ELT, OLTP vs OLAP"
   practice: Classify 6 real-world pipelines
 - day: 5
+  stage: foundations
   level: Beginner
   lesson: "BigQuery I: architecture, datasets, pricing models"
   practice: Estimate the cost of a query workload
 - day: 6
+  stage: foundations
   level: Beginner
   lesson: "BigQuery II: partitioning and clustering"
   practice: Optimize a slow, expensive table
 - day: 7
+  stage: foundations
   level: Beginner
   lesson: Week 1 recap
   practice: 15-question quiz with explanations
 - day: 8
+  stage: ingest
   level: Intermediate
   lesson: "Pub/Sub: topics, subscriptions, ordering, exactly-once, dead-letter"
   practice: Design a reliable event ingestion flow
 - day: 9
+  stage: ingest
   level: Intermediate
   lesson: "Dataflow and Apache Beam I: pipelines and transforms"
   practice: Read a Beam pipeline and spot the bug
 - day: 10
+  stage: ingest
   level: Intermediate
   lesson: "Dataflow II: windows, watermarks, triggers, late data"
   practice: Choose the window for 4 streaming use cases
 - day: 11
+  stage: ingest
   level: Intermediate
   lesson: "Dataproc: managed Spark, ephemeral clusters, Serverless"
   practice: "Dataflow or Dataproc? 5 scenarios"
 - day: 12
+  stage: ingest
   level: Intermediate
   lesson: "Ingestion and migration: Datastream, Storage Transfer, BigQuery Data Transfer"
   practice: Plan an on-prem database migration
 - day: 13
+  stage: ingest
   level: Intermediate
   lesson: "Orchestration: Cloud Composer, Workflows, Dataform, Data Fusion"
   practice: Pick the orchestrator for 4 teams
 - day: 14
+  stage: ingest
   level: Intermediate
   lesson: Week 2 recap
   practice: 15-question quiz with explanations
 - day: 15
+  stage: storage
   level: Intermediate
   lesson: "Choosing the right database: a decision tree"
   practice: 8 workloads, 8 storage choices
 - day: 16
+  stage: storage
   level: Intermediate
   lesson: "Bigtable: row key design, hotspotting, performance"
   practice: Fix a hotspotting row key
 - day: 17
+  stage: storage
   level: Intermediate
   lesson: Spanner, Cloud SQL and AlloyDB
   practice: "Global vs regional: choose for 4 apps"
 - day: 18
+  stage: storage
   level: Intermediate
   lesson: "BigQuery modeling: denormalization, nested and repeated fields, materialized views"
   practice: Remodel a star schema for BigQuery
 - day: 19
+  stage: storage
   level: Intermediate
   lesson: "Lakehouse and governance: Dataplex, BigLake, data catalog, Analytics Hub"
   practice: Design governance for a multi-team lake
 - day: 20
+  stage: storage
   level: Intermediate
   lesson: "Preparing data for analysis: transformations, Looker, data sharing"
   practice: Build a reporting layer for a business team
 - day: 21
+  stage: storage
   level: Intermediate
   lesson: Week 3 recap
   practice: 15-question quiz with explanations
 - day: 22
+  stage: advanced
   level: Advanced
   lesson: "Security I: fine-grained IAM, row- and column-level security, policy tags"
   practice: Lock down PII in a shared dataset
 - day: 23
+  stage: advanced
   level: Advanced
   lesson: "Security II: CMEK and Cloud KMS, Sensitive Data Protection, VPC Service Controls"
   practice: Meet a compliance requirement end to end
 - day: 24
+  stage: advanced
   level: Advanced
   lesson: "Operations and reliability: Monitoring, Logging, alerts, error handling"
   practice: Debug a failing production pipeline
 - day: 25
+  stage: advanced
   level: Advanced
   lesson: "Cost and performance: BigQuery reservations, autoscaling, Spot VMs"
   practice: Cut a monthly bill without losing SLAs
 - day: 26
+  stage: advanced
   level: Advanced
   lesson: "ML for data engineers: BigQuery ML, Vertex AI, ML pipelines"
   practice: Ship a simple model from BigQuery
 - day: 27
+  stage: advanced
   level: Advanced
   lesson: High availability and disaster recovery
   practice: Design DR for a critical pipeline
 - day: 28
+  stage: advanced
   level: Advanced
   lesson: "Reference architectures: end-to-end designs"
   practice: Case study walk-through, exam style
 - day: 29
+  stage: exam
   level: Exam prep
   lesson: "Mock exam, part 1: 25 questions"
   practice: "Mock exam, part 2: 25 questions"
 - day: 30
+  stage: exam
   level: Exam prep
   lesson: "Exam-day strategy: time management and common traps"
   practice: Final checklist and what comes next
