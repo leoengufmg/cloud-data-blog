@@ -1,19 +1,41 @@
 ---
-layout: page
-title: GCP PDE in 30 days
+layout: default
+title: GCP Professional Data Engineer in 30 days
 permalink: /gcp-pde-30-days/
-description: A 30-day path from Google Cloud basics to the Professional Data Engineer exam, two posts a day.
+description: A 30-day study guide from Google Cloud basics to exam-ready for the Professional Data Engineer certification.
+body_class: series
 ---
-
-A 30-day path from Google Cloud fundamentals to exam-ready for the **Professional Data Engineer** certification. Each day has two posts: a **lesson** that teaches the topic and a **practice** post that applies it to an exam-style scenario.
-
-Topics follow the domains of the official exam guide. Always confirm the current exam format and topics on Google Cloud's official certification page.
-
 {% assign series = site.posts | where: "series", "gcp-pde" | where: "lang", "en" %}
 
-| Day | Level | Lesson | Practice |
-| --- | --- | --- | --- |
-{% for d in site.data.pde_roadmap %}{% assign lesson = series | where: "series_day", d.day | where: "post_type", "lesson" | first %}{% assign practice = series | where: "series_day", d.day | where: "post_type", "practice" | first %}| {{ d.day }} | {{ d.level }} | {% if lesson %}[{{ d.lesson }}]({{ lesson.url | relative_url }}){% else %}{{ d.lesson }}{% endif %} | {% if practice %}[{{ d.practice }}]({{ practice.url | relative_url }}){% else %}{{ d.practice }}{% endif %} |
-{% endfor %}
+<section class="series-hero">
+  <div class="wrap">
+    <h1>GCP Professional Data Engineer in 30 days</h1>
+    <p class="lead">Five stages, thirty guides. Each day teaches one topic and tests it with original exam-style questions. Topics follow the domains of the official exam guide; always confirm the current format on Google Cloud's certification page.</p>
+    {% include pipeline.html %}
+  </div>
+</section>
 
-Topics without a link are coming soon.
+<div class="wrap series-stages">
+  {% for s in site.stages %}
+  <section class="series-stage stage--{{ s.id }}" id="{{ s.id }}">
+    <header>
+      <h2>{{ s.name }}</h2>
+      <p>Days {{ s.days }}</p>
+    </header>
+    <ol class="series-days">
+      {% assign days = site.data.pde_roadmap | where: "stage", s.id %}
+      {% for d in days %}
+      {% assign p = series | where: "series_day", d.day | first %}
+      <li class="series-day{% if p %} is-live{% endif %}">
+        <span class="series-day-num">{{ d.day }}</span>
+        <div>
+          {% if p %}<a href="{{ p.url | relative_url }}">{{ p.title }}</a>{% else %}<span class="series-day-title">{{ d.lesson }}</span>{% endif %}
+          <p>Practice: {{ d.practice }}</p>
+        </div>
+        <span class="series-day-state">{% if p %}Read{% else %}Coming soon{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</div>
