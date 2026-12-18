@@ -28,3 +28,4 @@ exclude:
   - README.md
   - linkedin/
   - tools/
+  - labs/

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>WebGPU GEMM</title></head>
+<body><pre id="out">Ejecutando…</pre>
+<script type="module">
+// Servir con: python -m http.server 8000  → abrir http://localhost:8000/webgpu/ en Chrome
+const out = document.getElementById('out');
+const log = (s) => out.textContent += '\n' + s;
+if (!navigator.gpu) { out.textContent = 'WebGPU no disponible en este navegador'; throw 0; }
+const adapter = await navigator.gpu.requestAdapter();
+const device = await adapter.requestDevice();
+const code = await (await fetch('matmul.wgsl')).text();
+const M = 512, N = 512, K = 512;
+const a = new Float32Array(M * K).map(() => Math.random() - 0.5);
+const b = new Float32Array(K * N).map(() => Math.random() - 0.5);
+function buf(data, usage) {
+  const g = device.createBuffer({ size: data.byteLength, usage, mappedAtCreation: true });
+  new data.constructor(g.getMappedRange()).set(data); g.unmap(); return g;
+}
+const U = GPUBufferUsage;
+const A = buf(a, U.STORAGE), B = buf(b, U.STORAGE);
+const C = device.createBuffer({ size: M * N * 4, usage: U.STORAGE | U.COPY_SRC });
+const D = buf(new Uint32Array([M, N, K, 0]), U.UNIFORM);
+const R = device.createBuffer({ size: M * N * 4, usage: U.MAP_READ | U.COPY_DST });
+const pipeline = device.createComputePipeline({ layout: 'auto',
+  compute: { module: device.createShaderModule({ code }), entryPoint: 'main' } });
+const bg = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries:
+  [A, B, C, D].map((buffer, i) => ({ binding: i, resource: { buffer } })) });
+const t0 = performance.now();
+const enc = device.createCommandEncoder();
+const pass = enc.beginComputePass();
+pass.setPipeline(pipeline); pass.setBindGroup(0, bg);
+pass.dispatchWorkgroups(Math.ceil(N / 16), Math.ceil(M / 16)); pass.end();
+enc.copyBufferToBuffer(C, 0, R, 0, M * N * 4);
+device.queue.submit([enc.finish()]);
+await R.mapAsync(GPUMapMode.READ);
+const ms = performance.now() - t0;
+const c = new Float32Array(R.getMappedRange().slice(0));
+let maxErr = 0;
+for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) {
+  let s = 0; for (let k = 0; k < K; k++) s += a[i * K + k] * b[k * N + j];
+  maxErr = Math.max(maxErr, Math.abs(s - c[i * N + j]));
+}
+log(`GEMM ${M}x${N}x${K}: ${ms.toFixed(2)} ms (incluye copia), maxErr=${maxErr.toExponential(2)}`);
+</script></body></html>

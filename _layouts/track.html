@@ -10,7 +10,7 @@ body_class: series
   <div class="wrap">
     <p class="series-provider"><a href="{{ '/tracks/' | relative_url }}">All tracks</a> <span aria-hidden="true">/</span> {{ track.provider }}</p>
     <h1>{{ track.name }} in {{ track.days }} days</h1>
-    <p class="lead">{{ track.summary }} Each day is one in-depth article on a single theme, with diagrams, decision tables and real-world examples. Always confirm the current exam format on the official certification page.</p>
+    <p class="lead">{{ track.summary }} Each day is one in-depth article on a single theme, with diagrams, decision tables and real-world examples.{% if track.kind == "skills" %} Every day ends with a hands-on lab in the repository.{% else %} Always confirm the current exam format on the official certification page.{% endif %}</p>
     {% include pipeline.html track=track %}
   </div>
 </section>
