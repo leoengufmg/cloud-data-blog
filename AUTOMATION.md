@@ -133,6 +133,21 @@ Tables: standard Markdown tables, at most 5 columns, short phrases in cells. Put
 
 120 to 220 words: a hook line, 3 to 5 short takeaways (use → as bullets), a question to readers, the link `https://leoengufmg.github.io/cloud-data-blog/gcp-pde-30-days/`, and 3 to 5 hashtags.
 
+## Series: GPU Programming for LLM Training in 30 days
+
+Same process as the PDE series, with these differences. The daily scheduled task for the PDE series does not publish this series; it needs its own run.
+
+- Plan: `_data/gpu_roadmap.yml` (`lesson`, `topics`, and `lab` = the day's hands-on exercise). Series id: `gpu-llm`.
+- Branch `gpu-day-NN`; files `_posts/YYYY-MM-DD-gpu-dayNN-<slug>.md` and `linkedin/gpu-day-NN.md`. Next day = 1 + highest `series_day` among `gpu-llm` posts on `main` or open PRs on `gpu-day-NN` branches.
+- Front matter: `series: gpu-llm`, `domains: [<stage name>]`, `tags: [gpu, cuda, llm]`.
+- The lab code lives in `labs/gpu-llm/` (excluded from the Jekyll build). Code snippets in articles must compile and match the lab files.
+- Replace `## How this maps to the PDE exam` with two sections:
+  - `## Lab`: what to build, which file in `labs/gpu-llm/` to open, how to run it (Colab/Kaggle T4 is fine), and what result to expect. Link to the file on GitHub.
+  - `## How this comes up in interviews`: one short paragraph on how the theme is discussed in GPU programming interviews. No questions.
+- Callout label `**Interview tip.**` replaces `**Exam tip.**` (same `callout-tip` class).
+- Only state facts about GPUs and APIs you are confident are current; point to NVIDIA, W3C WebGPU or Khronos docs when something may have changed.
+- PR title: `GPU Day NN: <article title>`. LinkedIn link: `https://leoengufmg.github.io/cloud-data-blog/gpu-llm-30-days/`.
+
 ## Adding a new track
 
 1. Add the track to `_data/tracks.yml` (id, name, short, provider, status, days, url, roadmap, summary, stages).

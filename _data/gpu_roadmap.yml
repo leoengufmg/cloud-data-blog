@@ -1,0 +1,183 @@
+# GPU Programming for LLM Training in 30 days: the series plan.
+# Each day is one article on one theme plus a lab. lesson = the theme, topics = what the article covers,
+# lab = the hands-on exercise in labs/gpu-llm/.
+- day: 1
+  stage: gpu-foundations
+  level: Beginner
+  lesson: "CPU vs GPU: why LLM training runs on GPUs"
+  topics: [Latency vs throughput, "SMs, warps and SIMT", The GPU memory system at a glance, Setting up a free GPU on Colab or Kaggle]
+  lab: Read nvidia-smi and deviceQuery and build a spec sheet of your GPU
+- day: 2
+  stage: gpu-foundations
+  level: Beginner
+  lesson: Modern C++ for GPU host code
+  topics: ["Pointers, references and ownership", RAII for device memory, Templates and lambdas, Error handling patterns]
+  lab: Write a DeviceBuffer<T> RAII wrapper over cudaMalloc and cudaFree
+- day: 3
+  stage: gpu-foundations
+  level: Beginner
+  lesson: "The CUDA programming model: grids, blocks and threads"
+  topics: [Kernels and launch configuration, Global thread index, Bounds checks, Timing kernels with CUDA events, Effective bandwidth]
+  lab: Run cuda/01_vector_add.cu and chart time against block size
+- day: 4
+  stage: gpu-foundations
+  level: Beginner
+  lesson: "The memory hierarchy: registers, shared, L1/L2 and global"
+  topics: [Latency and bandwidth of each level, Memory coalescing, Strided and misaligned access, Caches on modern NVIDIA GPUs]
+  lab: Compare coalesced and strided copies and measure GB/s
+- day: 5
+  stage: gpu-foundations
+  level: Beginner
+  lesson: "How kernels execute: warps, divergence and occupancy"
+  topics: [Warp scheduling, Branch divergence, Occupancy and its limits, Hiding latency]
+  lab: Measure a divergent kernel against a branch-free version
+- day: 6
+  stage: gpu-foundations
+  level: Beginner
+  lesson: Debugging CUDA code
+  topics: [Checking errors after every call, compute-sanitizer, Race conditions, Reproducible numerical tests]
+  lab: Trigger an out-of-bounds write and catch it with compute-sanitizer
+- day: 7
+  stage: gpu-foundations
+  level: Beginner
+  lesson: "The roofline model: is your kernel memory- or compute-bound?"
+  topics: [Arithmetic intensity, Peak bandwidth and peak FLOPs, Placing vector add and GEMM on the roofline, What to optimize first]
+  lab: Compute the arithmetic intensity of the week's kernels
+- day: 8
+  stage: gpu-optimize
+  level: Intermediate
+  lesson: Parallel reduction with shared memory
+  topics: [Why atomics serialize, Tree reduction in shared memory, __syncthreads and its rules, Numerical order and float sums]
+  lab: Implement reduce_shared in cuda/02_reduction.cu
+- day: 9
+  stage: gpu-optimize
+  level: Intermediate
+  lesson: Warp-level primitives
+  topics: [Warp shuffles, Cooperative groups, Grid-stride loops, One atomic per block]
+  lab: Implement reduce_warp and compare the three versions
+- day: 10
+  stage: gpu-optimize
+  level: Intermediate
+  lesson: "GEMM: the operation that dominates LLM training"
+  topics: [FLOPs in a transformer layer, Naive matrix multiply, Measuring GFLOP/s, Row-major layouts]
+  lab: Benchmark matmul_naive in cuda/03_matmul.cu
+- day: 11
+  stage: gpu-optimize
+  level: Intermediate
+  lesson: Tiled matrix multiply and bank conflicts
+  topics: [Tiling in shared memory, Data reuse, Shared memory banks, Padding to avoid conflicts]
+  lab: Implement matmul_tiled and reach at least 3x over naive
+- day: 12
+  stage: gpu-optimize
+  level: Intermediate
+  lesson: "Register tiling, vectorized loads and cuBLAS"
+  topics: [Several outputs per thread, float4 loads, Comparing with cuBLAS, When to stop hand-tuning]
+  lab: Add a 4x4 register-tiled kernel and a cuBLAS baseline
+- day: 13
+  stage: gpu-optimize
+  level: Intermediate
+  lesson: Profiling with Nsight Systems and Nsight Compute
+  topics: [Timeline vs kernel profiling, Speed of light and occupancy reports, Warp stall reasons, A profiling workflow]
+  lab: Profile matmul_tiled with ncu and write up the findings
+- day: 14
+  stage: gpu-optimize
+  level: Intermediate
+  lesson: "Case study: from naive to fast GEMM"
+  topics: [Streams and pinned memory, Overlapping copies and compute, The full optimization path, What production libraries do differently]
+  lab: Overlap transfers and compute with two streams
+- day: 15
+  stage: gpu-llm-kernels
+  level: Advanced
+  lesson: Softmax and attention on the GPU
+  topics: [Attention as matrix multiplies and a softmax, Numerically stable softmax, One block per row, Reductions inside a row]
+  lab: Implement softmax_block in cuda/04_softmax.cu
+- day: 16
+  stage: gpu-llm-kernels
+  level: Advanced
+  lesson: Online softmax
+  topics: [Max and sum in one pass, The rescaling trick, Why it matters for attention, Testing against a reference]
+  lab: Write a one-pass online softmax kernel
+- day: 17
+  stage: gpu-llm-kernels
+  level: Advanced
+  lesson: "Kernel fusion: LayerNorm, RMSNorm and activations"
+  topics: [Memory traffic as the bottleneck, RMSNorm and LayerNorm, Fusing normalization with scaling, Fused activations]
+  lab: Write a fused RMSNorm kernel
+- day: 18
+  stage: gpu-llm-kernels
+  level: Advanced
+  lesson: "Mixed precision: FP16, BF16 and FP8"
+  topics: [Range vs precision, Accumulating in FP32, Loss scaling, Measuring numerical error]
+  lab: Port the tiled GEMM to half precision with an FP32 accumulator
+- day: 19
+  stage: gpu-llm-kernels
+  level: Advanced
+  lesson: "Tensor Cores, WMMA and the libraries built on them"
+  topics: [What Tensor Cores compute, The WMMA API, CUTLASS and Triton in brief, Shape and type constraints]
+  lab: Multiply 16x16x16 tiles with WMMA
+- day: 20
+  stage: gpu-llm-kernels
+  level: Advanced
+  lesson: FlashAttention from first principles
+  topics: [Why standard attention is memory-bound, "Tiling Q, K and V", Online softmax inside the tile, Memory savings]
+  lab: Build a simplified single-head FlashAttention kernel
+- day: 21
+  stage: gpu-llm-kernels
+  level: Advanced
+  lesson: "Case study: the forward and backward pass of an attention block"
+  topics: [Gradients of matmul and softmax, Checking gradients numerically, Where time goes in a training step, Putting the kernels together]
+  lab: Verify analytic gradients against numerical ones
+- day: 22
+  stage: gpu-portable
+  level: Advanced
+  lesson: "WebGPU and WGSL: GPU compute in the browser"
+  topics: ["Adapters, devices and queues", Buffers and bind groups, Compute pipelines, WGSL basics]
+  lab: Run webgpu/index.html and verify the GEMM result
+- day: 23
+  stage: gpu-portable
+  level: Advanced
+  lesson: Tiled kernels in WGSL
+  topics: [Workgroup memory, workgroupBarrier, Mapping CUDA concepts to WGSL, WebGPU limits]
+  lab: Write a tiled GEMM in WGSL
+- day: 24
+  stage: gpu-portable
+  level: Advanced
+  lesson: "GLSL compute shaders and SPIR-V"
+  topics: [Compute shaders in Vulkan and OpenGL, Shared memory and barrier, Push constants and buffers, "CUDA vs WGSL vs GLSL"]
+  lab: Validate glsl/matmul.comp and write a tiled version
+- day: 25
+  stage: gpu-portable
+  level: Advanced
+  lesson: Connecting CUDA kernels to PyTorch with C++
+  topics: [PyTorch C++ extensions, pybind11, Tensors and streams on the host side, Testing against PyTorch ops]
+  lab: Expose your softmax kernel to PyTorch and compare with torch.softmax
+- day: 26
+  stage: gpu-portable
+  level: Advanced
+  lesson: Designing GPU programming tasks for LLM training
+  topics: [What makes a task verifiable, Reference solutions, Graders and numerical tolerances, Adversarial edge cases]
+  lab: Finish tasks/001-fused-softmax with a reference and a grader
+- day: 27
+  stage: gpu-portable
+  level: Advanced
+  lesson: Rubrics and evaluation for GPU tasks
+  topics: [Correctness vs performance scoring, Avoiding ambiguity, Preventing shortcuts, Reviewing task quality]
+  lab: Write two new tasks from the task template
+- day: 28
+  stage: gpu-portable
+  level: Advanced
+  lesson: "Case study: reviewing GPU code for hidden bugs"
+  topics: [Race conditions, Missing synchronization, Bank conflicts and uncoalesced access, Writing bug-hunt tasks]
+  lab: Write three kernels with hidden bugs and their explanations
+- day: 29
+  stage: gpu-interview
+  level: Advanced
+  lesson: "A decision guide to GPU optimization"
+  topics: [From symptom to fix, Which tool answers which question, Common performance traps, Presenting results]
+  lab: Polish the lab README with result tables and charts
+- day: 30
+  stage: gpu-interview
+  level: Advanced
+  lesson: Preparing for a GPU programming interview
+  topics: [Explaining your background, Live coding a reduction and a tiled GEMM, Talking through profiling results, Discussing task design]
+  lab: Run a timed mock interview with notes/INTERVIEW.md

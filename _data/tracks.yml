@@ -48,3 +48,35 @@
   provider: Microsoft
   status: planned
   summary: Data engineering on Microsoft Fabric. Lakehouses, pipelines, real-time analytics and governance.
+
+- id: gpu-llm
+  name: GPU Programming for LLM Training
+  short: GPU Programming for LLMs
+  provider: CUDA · WebGPU · GLSL
+  kind: skills
+  status: active
+  days: 30
+  url: /gpu-llm-30-days/
+  roadmap: gpu_roadmap
+  summary: From GPU architecture to optimized CUDA kernels for LLMs, WebGPU and GLSL compute, C++ host code and designing GPU tasks to train and evaluate models. Theory plus a hands-on lab every day.
+  stages:
+    - id: gpu-foundations
+      name: GPU foundations
+      days: "1–7"
+      tone: foundations
+    - id: gpu-optimize
+      name: Optimize and profile
+      days: "8–14"
+      tone: ingest
+    - id: gpu-llm-kernels
+      name: LLM kernels
+      days: "15–21"
+      tone: storage
+    - id: gpu-portable
+      name: WebGPU, GLSL and tasks
+      days: "22–28"
+      tone: advanced
+    - id: gpu-interview
+      name: Interview ready
+      days: "29–30"
+      tone: exam
