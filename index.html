@@ -19,7 +19,7 @@ body_class: home
       <a class="btn btn-ghost" href="{{ '/tracks/' | relative_url }}">Browse all tracks</a>
     </div>
     <div class="featured-track">
-      <p class="featured-label">Now publishing: <a href="{{ featured.url | relative_url }}">{{ featured.name }} in {{ featured.days }} days</a></p>
+      <p class="featured-label">Now publishing: <a href="{{ featured.url | relative_url }}">{{ featured.name }}{% unless featured.kind == "build" %} in {{ featured.days }} days{% endunless %}</a></p>
       {% include pipeline.html track=featured %}
     </div>
     {% endif %}

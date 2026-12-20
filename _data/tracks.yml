@@ -80,3 +80,35 @@
       name: Interview ready
       days: "29–30"
       tone: exam
+
+- id: minigpt-cuda
+  name: "minigpt.cu: a GPT from scratch in CUDA"
+  short: minigpt.cu build log
+  provider: Open source · CUDA
+  kind: build
+  status: active
+  days: 40
+  url: /minigpt-cuda/
+  roadmap: minigpt_roadmap
+  summary: An open-source GPT trained from scratch in C++ and CUDA, built in public one feature a day. Every feature ships with kernels, tests and an article.
+  stages:
+    - id: mg-foundations
+      name: Foundations
+      days: "1–7"
+      tone: foundations
+    - id: mg-kernels
+      name: Core kernels
+      days: "8–16"
+      tone: ingest
+    - id: mg-transformer
+      name: Transformer
+      days: "17–24"
+      tone: storage
+    - id: mg-training
+      name: Training
+      days: "25–31"
+      tone: advanced
+    - id: mg-perf
+      name: Performance and portability
+      days: "32–40"
+      tone: exam

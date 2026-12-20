@@ -1,0 +1,246 @@
+# minigpt.cu: a GPT trained from scratch in C++/CUDA, one feature a day.
+# Source of truth for the daily build. Each day = one feature, one PR, one article.
+#   lesson     = the feature (article theme)
+#   topics     = what the article explains
+#   acceptance = what the code must include to be merged (checked by the code reviewer)
+# The list can grow: append new days at the end with the next number and an existing stage.
+- day: 1
+  stage: mg-foundations
+  level: Beginner
+  lesson: "Tensors on the GPU: shapes, strides and device memory"
+  topics: [Why a tiny Tensor type, Row-major layout and strides, Owning device memory with RAII, Host and device copies]
+  acceptance: "src/tensor.cuh with a Tensor view (data, shape up to 4D, strides, numel) over DeviceBuffer; fill/copy helpers; tests/test_tensor.cu covering shapes, numel, upload/download round trip and a non-contiguous view."
+- day: 2
+  stage: mg-foundations
+  level: Beginner
+  lesson: "Random initialization on the GPU"
+  topics: [Why initialization matters, Counter-based RNG in a kernel, Normal and uniform init, Reproducibility with seeds]
+  acceptance: "src/kernels/init.cu with a stateless hash-based RNG kernel for uniform and normal (Box-Muller) init; CPU reference in ref/; test checks determinism per seed and mean/std within tolerance on 1M samples."
+- day: 3
+  stage: mg-foundations
+  level: Beginner
+  lesson: "A test and benchmark harness for kernels"
+  topics: [Comparing against CPU references, Choosing tolerances, Timing with CUDA events, Reporting GB/s and GFLOP/s]
+  acceptance: "ref/bench.hpp with warm-up + median-of-N timing and bandwidth/FLOP helpers; bench/bench_smoke.cu using it; README section on running tests and benchmarks."
+- day: 4
+  stage: mg-foundations
+  level: Beginner
+  lesson: "Tokenizing and batching a text dataset"
+  topics: [Character-level tokenization, Preparing train and validation splits, A binary token file, Sampling random batches]
+  acceptance: "tools/prepare_data.py (char-level, writes train.bin/val.bin/meta.json for any text file); src/data.hpp loader that samples (B,T) input/target batches; test with a synthetic corpus."
+- day: 5
+  stage: mg-foundations
+  level: Beginner
+  lesson: "Token and position embeddings: forward pass"
+  topics: [What an embedding lookup is, One thread per output element, Adding positional embeddings, Memory access patterns]
+  acceptance: "src/kernels/embedding.cu forward (out[b,t,:] = wte[tok] + wpe[t]); CPU reference; test with B*T*C not a multiple of the block size."
+- day: 6
+  stage: mg-foundations
+  level: Intermediate
+  lesson: "Embedding backward with atomics"
+  topics: [Scatter-add gradients, Why atomicAdd is needed, Contention and its cost, Deterministic alternatives]
+  acceptance: "embedding backward (dwte via atomicAdd, dwpe reduction over batch); CPU reference; test with repeated tokens to exercise collisions."
+- day: 7
+  stage: mg-foundations
+  level: Intermediate
+  lesson: "Element-wise kernels and vectorized loads"
+  topics: [Residual add and scaling, Grid-stride loops, float4 vectorized access, Alignment requirements]
+  acceptance: "src/kernels/elementwise.cu (add, scale, residual add) with scalar and float4 paths plus a tail for n % 4 != 0; tests for unaligned sizes; bench comparing paths."
+- day: 8
+  stage: mg-kernels
+  level: Intermediate
+  lesson: "Matrix multiply, the naive way"
+  topics: [The matmul at the heart of every layer, One thread per output, Counting FLOPs, Why it is slow]
+  acceptance: "src/kernels/matmul.cu naive forward C = A·B (+ optional bias), row-major; CPU reference; tests on odd shapes (e.g. 37x53x29); bench reporting GFLOP/s."
+- day: 9
+  stage: mg-kernels
+  level: Intermediate
+  lesson: "Tiled matrix multiply with shared memory"
+  topics: [Data reuse through tiling, Loading tiles cooperatively, __syncthreads correctness, Bank conflicts and padding]
+  acceptance: "tiled matmul forward selectable next to naive; correct for shapes not multiple of the tile; tests and bench comparing both."
+- day: 10
+  stage: mg-kernels
+  level: Advanced
+  lesson: "Register tiling: several outputs per thread"
+  topics: [Arithmetic intensity per thread, Register blocking, Vectorized tile loads, Comparing with cuBLAS]
+  acceptance: "register-tiled matmul (e.g. 4x4 or 8x8 per thread); tests on odd shapes; bench with optional cuBLAS baseline guarded by a CMake option."
+- day: 11
+  stage: mg-kernels
+  level: Intermediate
+  lesson: "Matrix multiply backward"
+  topics: [Gradients dA and dB, Reusing the forward kernel with transposes, Bias gradient as a reduction, Checking with finite differences]
+  acceptance: "matmul backward (dA = dC·Bᵀ, dB = Aᵀ·dC, dbias = column sum); CPU references; finite-difference gradient test on a small case."
+- day: 12
+  stage: mg-kernels
+  level: Intermediate
+  lesson: "GELU activation: forward and backward"
+  topics: [Why GELU, The tanh approximation, Deriving the backward, Fusing with bias]
+  acceptance: "src/kernels/gelu.cu forward and backward (tanh approximation); CPU reference; tests including large positive and negative inputs."
+- day: 13
+  stage: mg-kernels
+  level: Intermediate
+  lesson: "LayerNorm forward with warp reductions"
+  topics: [What LayerNorm computes, One warp per row, Mean and variance with shuffles, Saving statistics for backward]
+  acceptance: "src/kernels/layernorm.cu forward saving mean and rstd; warp-shuffle reductions; tests for C not a multiple of 32."
+- day: 14
+  stage: mg-kernels
+  level: Advanced
+  lesson: "LayerNorm backward"
+  topics: [Deriving the gradient, Two reductions per row, Accumulating dweight and dbias, Numerical checks]
+  acceptance: "layernorm backward (dx, dweight, dbias); CPU reference; finite-difference test."
+- day: 15
+  stage: mg-kernels
+  level: Advanced
+  lesson: "Softmax: stable and online"
+  topics: [Subtracting the max, One block per row, Online softmax in one pass, Testing extreme values]
+  acceptance: "src/kernels/softmax.cu row-wise forward using online softmax; tests with values up to ±1e4 and rows of length 1, 31, 1000."
+- day: 16
+  stage: mg-kernels
+  level: Advanced
+  lesson: "Fused softmax cross-entropy loss"
+  topics: [Why fuse softmax and loss, Forward loss per token, Backward in the same kernel, Mean reduction over tokens]
+  acceptance: "src/kernels/crossentropy.cu fused forward (loss per token) and backward (dlogits = probs - onehot, scaled); CPU reference; test with large vocab (e.g. 65 and 50257)."
+- day: 17
+  stage: mg-transformer
+  level: Intermediate
+  lesson: "Attention layout: QKV projection and head permutes"
+  topics: [From hidden states to Q K V, Splitting heads, Permute kernels and memory layout, Merging heads back]
+  acceptance: "permute/unpermute kernels between (B,T,3C) and (3,B,NH,T,HS) layouts with backward; tests round-trip and against CPU."
+- day: 18
+  stage: mg-transformer
+  level: Advanced
+  lesson: "Causal self-attention forward"
+  topics: [Scores QKᵀ/√d, The causal mask, Softmax over scores, Weighted sum of values]
+  acceptance: "src/kernels/attention.cu forward (naive, materializing scores) with causal mask; CPU reference; test on small B,NH,T,HS including T=1."
+- day: 19
+  stage: mg-transformer
+  level: Advanced
+  lesson: "Causal self-attention backward"
+  topics: [Gradients through V and the softmax, Gradients for Q and K, Memory cost of saved scores, Gradient checking]
+  acceptance: "attention backward (dq, dk, dv); finite-difference test on a tiny case."
+- day: 20
+  stage: mg-transformer
+  level: Advanced
+  lesson: "Assembling a transformer block: forward"
+  topics: [Pre-norm block structure, Wiring kernels together, Activation buffers, Shape checks]
+  acceptance: "src/block.cuh forward (LN, attention, residual, LN, MLP with GELU, residual) built from existing kernels; CPU reference for one block; test."
+- day: 21
+  stage: mg-transformer
+  level: Advanced
+  lesson: "Transformer block backward"
+  topics: [Reverse-order backward, Residual gradients, Gradient buffers, End-to-end gradient check]
+  acceptance: "block backward; finite-difference check of a few parameters on a tiny block."
+- day: 22
+  stage: mg-transformer
+  level: Advanced
+  lesson: "The full GPT forward pass"
+  topics: [Model config, Stacking blocks, Final LayerNorm and tied output projection, Computing the loss]
+  acceptance: "src/gpt.cuh with GPTConfig, parameter tensors and forward(tokens, targets) -> loss; test that loss at init ≈ ln(vocab)."
+- day: 23
+  stage: mg-transformer
+  level: Advanced
+  lesson: "The full GPT backward pass"
+  topics: [Backward through every layer, Tied embedding gradients, Zeroing gradients, Whole-model gradient check]
+  acceptance: "gpt backward; finite-difference check on a tiny config (e.g. 2 layers, C=32)."
+- day: 24
+  stage: mg-transformer
+  level: Intermediate
+  lesson: "One flat buffer for all parameters"
+  topics: [Why a single allocation, Computing offsets, Parameter and gradient views, Counting parameters]
+  acceptance: "parameters and gradients each in one DeviceBuffer with views; parameter count printed and tested against a formula."
+- day: 25
+  stage: mg-training
+  level: Intermediate
+  lesson: "AdamW optimizer in one kernel"
+  topics: [Adam moments, Decoupled weight decay, Bias correction, One fused update kernel]
+  acceptance: "src/kernels/adamw.cu fused update; CPU reference; test over several steps."
+- day: 26
+  stage: mg-training
+  level: Intermediate
+  lesson: "Gradient clipping by global norm"
+  topics: [Why clip, Global norm as a reduction, Scaling gradients, Avoiding NaNs]
+  acceptance: "global-norm reduction kernel and scale; test against CPU, including all-zero gradients."
+- day: 27
+  stage: mg-training
+  level: Intermediate
+  lesson: "The training loop"
+  topics: [Forward, backward, update, Logging loss and throughput, Tokens per second, Learning-rate warmup and cosine decay]
+  acceptance: "src/train.cu main with CLI args (data path, steps, batch, seq, lr), warmup+cosine schedule, logging loss and tokens/s."
+- day: 28
+  stage: mg-training
+  level: Intermediate
+  lesson: "Validation, checkpoints and resuming"
+  topics: [Validation loss, Saving parameters and optimizer state, A simple checkpoint format, Resuming training]
+  acceptance: "periodic validation; checkpoint save/load (params + Adam state + step); test that save→load reproduces the same loss."
+- day: 29
+  stage: mg-training
+  level: Intermediate
+  lesson: "Generating text: sampling from the model"
+  topics: [Autoregressive generation, Temperature, Top-k sampling, Decoding tokens back to text]
+  acceptance: "src/sample.cu generation with temperature and top-k from a checkpoint; deterministic with a seed."
+- day: 30
+  stage: mg-training
+  level: Intermediate
+  lesson: "Training on Tiny Shakespeare end to end"
+  topics: [Running on a free T4, What loss to expect, Reading the training curve, Sample outputs]
+  acceptance: "docs/train_shakespeare.md with exact Colab/Kaggle commands, config and what to look for, with results marked as not yet measured until run on a GPU; a Colab notebook in notebooks/."
+- day: 31
+  stage: mg-training
+  level: Advanced
+  lesson: "Checking parity against PyTorch"
+  topics: [A reference model in PyTorch, Loading the same weights, Comparing logits and loss, Comparing gradients]
+  acceptance: "tools/torch_reference.py that builds the same GPT, loads exported weights and compares loss/logits/grads with the CUDA build; script written and reviewed, results marked as not yet measured until run on a GPU."
+- day: 32
+  stage: mg-perf
+  level: Advanced
+  lesson: "Profiling a training step"
+  topics: [Nsight Systems timeline, Per-kernel time breakdown, Nsight Compute on the hottest kernel, Choosing what to optimize]
+  acceptance: "docs/profiling.md with commands and how to read results; per-kernel timing mode in train.cu behind a flag."
+- day: 33
+  stage: mg-perf
+  level: Advanced
+  lesson: "Kernel fusion: bias + GELU and residual + LayerNorm"
+  topics: [Memory traffic saved by fusion, Fused bias-GELU, Fused residual-LayerNorm, Verifying fused vs unfused]
+  acceptance: "fused kernels with backward; tests comparing fused against unfused paths; flag to switch."
+- day: 34
+  stage: mg-perf
+  level: Advanced
+  lesson: "FlashAttention-style fused attention forward"
+  topics: [Tiling Q K V, Online softmax inside the tile, No materialized scores, Memory savings]
+  acceptance: "fused attention forward matching the naive kernel within tolerance; test across T values; memory estimate in docs."
+- day: 35
+  stage: mg-perf
+  level: Advanced
+  lesson: "Mixed precision: BF16 storage, FP32 math"
+  topics: [BF16 vs FP16, Master weights in FP32, Converting in kernels, Measuring accuracy loss]
+  acceptance: "BF16 activations/weights path for matmul and elementwise kernels with FP32 accumulation and master weights; tolerance-based tests."
+- day: 36
+  stage: mg-perf
+  level: Advanced
+  lesson: "Tensor Cores with WMMA"
+  topics: [What Tensor Cores compute, The WMMA fragment API, Tile shapes and alignment, Falling back for odd shapes]
+  acceptance: "FP16 WMMA matmul (works on sm_75 / T4) with FP32 accumulation and a fallback for unaligned shapes; BF16 WMMA only behind a check for sm_80+; tests on aligned and unaligned shapes."
+- day: 37
+  stage: mg-perf
+  level: Advanced
+  lesson: "CUDA Graphs for the training step"
+  topics: [Launch overhead, Capturing a step, Replaying graphs, What can and cannot be captured]
+  acceptance: "optional CUDA Graph capture of forward+backward+update behind a flag; test that graph and non-graph steps give the same loss."
+- day: 38
+  stage: mg-perf
+  level: Advanced
+  lesson: "Gradient accumulation and activation recomputation"
+  topics: [Bigger effective batches, Accumulating gradients, Recomputing activations to save memory, Trade-offs]
+  acceptance: "grad accumulation over micro-batches and optional recompute of GELU/LN activations; test equivalence with a single big batch."
+- day: 39
+  stage: mg-perf
+  level: Advanced
+  lesson: "Porting inference to WebGPU and WGSL"
+  topics: [Mapping CUDA kernels to WGSL, Loading weights in the browser, A forward pass in compute shaders, Limits of WebGPU]
+  acceptance: "web/ with WGSL kernels for the forward pass and a page that loads an exported checkpoint and generates text; every WGSL file validated with a WGSL validator if one can be installed (otherwise flagged as unvalidated in the PR)."
+- day: 40
+  stage: mg-perf
+  level: Advanced
+  lesson: "What we built and where to go next"
+  topics: [Architecture recap, Performance journey, Lessons learned, Next steps]
+  acceptance: "README updated with architecture diagram, feature list and results table; docs/next-steps.md."

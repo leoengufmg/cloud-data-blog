@@ -21,7 +21,7 @@ body_class: post
   <div class="wrap">
     {% if page.series_day %}
     <p class="post-kicker">
-      <a href="{{ track.url | relative_url }}">{{ track.name }} in {{ track.days }} days</a>
+      <a href="{{ track.url | relative_url }}">{{ track.name }}{% unless track.kind == "build" %} in {{ track.days }} days{% endunless %}</a>
     </p>
     <div class="day-badge">
       <span class="day-num">Day {{ page.series_day }}</span>
@@ -32,7 +32,7 @@ body_class: post
     {% if page.description %}<p class="post-lead">{{ page.description }}</p>{% endif %}
     <ul class="post-meta">
       <li>{{ minutes }} min read</li>
-      {% if page.domains %}<li>Exam domain: {{ page.domains | join: ", " }}</li>{% endif %}
+      {% if page.domains %}<li>{% if track.kind %}Stage{% else %}Exam domain{% endif %}: {{ page.domains | join: ", " }}</li>{% endif %}
       <li><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time></li>
     </ul>
     {% if page.series_day and track %}{% include pipeline.html track=track compact=true current=page.series_day %}{% endif %}

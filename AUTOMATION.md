@@ -148,6 +148,89 @@ Same process as the PDE series, with these differences. The daily scheduled task
 - Only state facts about GPUs and APIs you are confident are current; point to NVIDIA, W3C WebGPU or Khronos docs when something may have changed.
 - PR title: `GPU Day NN: <article title>`. LinkedIn link: `https://leoengufmg.github.io/cloud-data-blog/gpu-llm-30-days/`.
 
+## Series: minigpt.cu, a GPT from scratch in CUDA (daily build, auto-merge)
+
+An open-source project built in public: one feature a day, each shipped as code + tests + article + LinkedIn text, **merged and published without human approval only after three independent reviewer agents approve**. Project code lives in `projects/minigpt-cuda/` (excluded from the Jekyll build). Read `projects/minigpt-cuda/README.md` and `CONTRIBUTING.md` before starting.
+
+### Which day is next
+
+Next day = 1 + the highest `series_day` among posts with `series: minigpt-cuda` on `main`. Before starting it, handle unfinished work for that day:
+
+- **Branch `minigpt-day-NN` exists with no PR** (an earlier run crashed): continue on that branch.
+- **Open PR whose body starts with `NEEDS FIXES`**: continue it (fix the findings, run the whole gate again). Count attempts in the PR body (`Attempt: K`). After 3 failed attempts, stop, leave it as a draft and report that it needs human help; do not start later days.
+- **Open non-draft PR that is not merged** (CI failed, conflict, earlier run stopped): fix it if possible and run the gate; otherwise convert it to a draft starting with `NEEDS FIXES` and report.
+- Never start day N+1 while day N is unmerged.
+
+If the day is not in `_data/minigpt_roadmap.yml`, do nothing and report that the roadmap needs new days. When a carried-over PR is finished on a later date, rename the post file and its `date` to the merge date.
+
+### Scope (allowlist)
+
+A run may only add or change: `projects/minigpt-cuda/**` (except `tools/cuda-check.sh`), `_posts/*-minigpt-day*`, and `linkedin/minigpt-day-*.md`. It must never change `.github/`, `AUTOMATION.md`, `_layouts/`, `_includes/`, `_data/`, `_config.yml`, `tools/` or `projects/minigpt-cuda/tools/cuda-check.sh`. If the feature seems to need one of those, stop and report instead. Reviewer agents are read-only: they must not edit files.
+
+### What one run produces
+
+Branch `minigpt-day-NN` from `main`, one PR, containing:
+
+1. **The feature** in `projects/minigpt-cuda/`, meeting the roadmap day's `acceptance` exactly, following `CONTRIBUTING.md`. Kernels + CPU reference + tests (+ bench when relevant). Add the line to `CHANGELOG.md`.
+2. **The article** `_posts/YYYY-MM-DD-minigpt-dayNN-<slug>.md` (run date in America/Santiago).
+3. **The LinkedIn text** `linkedin/minigpt-day-NN.md`.
+
+Front matter:
+
+```yaml
+---
+layout: post
+title: "<the feature as a clear title; no 'Day NN' prefix>"
+description: "<one or two sentences, under 220 characters>"
+date: YYYY-MM-DD 07:00:00 -0300
+lang: en
+categories: [en]
+series: minigpt-cuda
+series_day: NN
+domains: [<stage name from tracks.yml>]
+tags: [cuda, gpu, llm, open-source]
+---
+```
+
+### Article structure (1,200 to 2,200 words, English)
+
+1. Opening paragraph (no heading): what feature ships today, why a GPT needs it, what the reader will learn. Then `<!--more-->`.
+2. One `##` section per roadmap topic (3 to 6), each with at least one concrete element: a code excerpt **copied from the files in this PR** (under ~25 lines, with the file path above it), a table, a diagram (same components as the other series) or a worked example. At most one callout per section (`**Key idea.**`, `**Common trap.**`, `**Performance note.**`).
+3. `## How it's tested`: the CPU reference, the test cases and tolerances, as a short table.
+4. `## Run it yourself`: exact commands for Colab/Kaggle (T4) from a fresh notebook: clone, `cd projects/minigpt-cuda`, build, run the day's test/bench. Describe what the output looks like (PASS/FAIL lines; for benchmarks, which numbers to look at) and say plainly that the code was compiled and reviewed but not yet run on a GPU by the pipeline — never invented values, never "verified" claims.
+5. `## Key takeaways`: 4 to 6 bullets.
+6. `## Next`: one or two sentences on the next roadmap day.
+
+Writing rules: same as the other series (clear, no hype, original, no invented numbers). Link to the code on GitHub with `https://github.com/leoengufmg/cloud-data-blog/blob/main/projects/minigpt-cuda/<path>`. **Never claim performance or test results that were not measured on a real GPU**; the workspace has no GPU, so describe what the reader should measure.
+
+### LinkedIn text
+
+120 to 220 words: hook, 3 to 5 takeaways (→ bullets), a question to readers, the link `https://leoengufmg.github.io/cloud-data-blog/minigpt-cuda/`, and hashtags (#CUDA #GPU #LLM #OpenSource plus one or two).
+
+### Verification before review
+
+1. `bash projects/minigpt-cuda/tools/cuda-check.sh` → every file `OK` (compiles host code and device code to PTX for sm_75/sm_86 with clang + NVIDIA headers; no GPU needed). Save the output.
+2. `python3 tools/preview.py _posts/<file>.md --out /tmp/preview` (install `markdown pyyaml playwright` and chromium if needed).
+3. Check that every code excerpt in the article appears verbatim in the PR's files.
+
+If any verification step cannot be made to pass, treat it as not approved and follow the draft path below.
+
+### Review gate (required; this is what replaces human approval)
+
+Spawn **three separate reviewer agents**, none of which wrote the work, in parallel. Give each the paths it needs and ask for PASS/FAIL per item and a final **APPROVED** or **CHANGES REQUIRED**.
+
+1. **CUDA code reviewer.** Reviews the diff under `projects/minigpt-cuda/` and the `cuda-check.sh` output against the roadmap `acceptance` and `CONTRIBUTING.md`. Must check: acceptance fully met and nothing out of scope; index math and bounds checks (sizes not multiple of block size); race conditions and `__syncthreads` placement (never in divergent branches); shared-memory sizing and bank conflicts; atomics correctness; numerical stability (max-subtraction, FP32 accumulation, overflow); CUDA error checks after calls and launches; memory leaks/ownership; CPU reference is an independent, simple implementation (not a copy of the kernel's tricks); tests cover edge cases and tolerances are justified; code builds via the CMake globs; any change to `CMakeLists.txt` is required by the acceptance and does not drop tests or targets; no results claimed without a GPU.
+2. **Technical article reviewer.** Reviews the post and LinkedIn text: technical accuracy of every statement about CUDA/GPUs/transformers; math and derivations correct; code excerpts verbatim from the PR files; commands in "Run it yourself" match the repo layout and CMake targets; no invented numbers; follows the structure above; LinkedIn length and link.
+3. **UX reviewer.** Reviews the preview screenshots and source against `tools/UX_REVIEW.md` (for this series, the required sections are the ones listed above instead of exam/lab sections; `Performance note.` is a valid callout label).
+
+Fix every FAIL, re-run verification, and send the changes back to the **same** reviewers. At most 3 rounds.
+
+### Merge and publish
+
+- **All three APPROVED** → open the PR (title `minigpt.cu Day NN: <title>`; body: 2-line summary, a line stating "Compiled and reviewed; not run on a GPU", `## Reviews` with each reviewer's verdict and what was fixed, `## Compile check` with the output, `## LinkedIn` with the full text). If `.github/workflows/minigpt-cuda.yml` exists on `main`, wait for its **`minigpt.cu build`** check on the PR (real nvcc build; poll check runs for up to ~15 minutes) and merge only when it has **succeeded**; if it fails, fix and re-run the gate (counts as a round), and if it is still failing or never starts, use the draft path. Without that workflow, the `cuda-check.sh` result is the compile gate. Then **squash-merge into `main`**. Merging publishes the article. Report the merged PR and the article URL.
+- **Any reviewer not APPROVED after 3 rounds** → open the PR as a **draft**, start its body with `NEEDS FIXES`, list the open findings, do **not** merge, and report it. The next run continues this PR before starting a new day.
+- Never merge any other PR, never force-push, never modify files of other series, and never edit `main` directly.
+
 ## Adding a new track
 
 1. Add the track to `_data/tracks.yml` (id, name, short, provider, status, days, url, roadmap, summary, stages).
