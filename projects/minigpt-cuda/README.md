@@ -24,6 +24,20 @@ cmake -B build && cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
+## Running tests and benchmarks
+Tests and benchmarks are separate executables. `ctest` runs every `tests/test_*.cu`; benchmarks in `bench/bench_*.cu` are built by the same `cmake --build` but never run by `ctest`.
+```bash
+cd projects/minigpt-cuda
+cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
+ctest --test-dir build --output-on-failure   # all tests
+./build/test_init                            # one test, with its per-case output
+./build/bench_smoke                          # the harness smoke benchmark
+```
+- **Tests** print one `PASS`/`FAIL` line per case (numeric comparisons also print the largest error seen), and exit non-zero on any failure. Every tolerance is justified in a comment next to the check.
+- **Benchmarks** first check each kernel against its CPU reference (`check/...` lines) and refuse to time a kernel that fails. Then they print one row per kernel: median, min and max time over 21 runs after 5 warm-up runs, timed with CUDA events (`ref/bench.hpp`), plus effective GB/s and GFLOP/s computed from the median.
+- Read **median** as the result; a max far above the median means noisy runs. Compare GB/s with the theoretical peak printed on the first line, and GFLOP/s with your GPU's FP32 peak from its datasheet.
+- Run benchmarks on an otherwise idle GPU, and run them twice: numbers that change a lot between runs are not yet worth reporting.
+
 ## Compile check without a GPU
 ```bash
 bash projects/minigpt-cuda/tools/cuda-check.sh
