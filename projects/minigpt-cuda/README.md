@@ -38,6 +38,15 @@ ctest --test-dir build --output-on-failure   # all tests
 - Read **median** as the result; a max far above the median means noisy runs. Compare GB/s with the theoretical peak printed on the first line, and GFLOP/s with your GPU's FP32 peak from its datasheet.
 - Run benchmarks on an otherwise idle GPU, and run them twice: numbers that change a lot between runs are not yet worth reporting.
 
+## Prepare a dataset
+Any UTF-8 text file can be turned into training data with the character-level tokenizer (Python 3, standard library only):
+```bash
+cd projects/minigpt-cuda
+python3 tools/prepare_data.py --self-test             # checks the script on a synthetic corpus
+python3 tools/prepare_data.py input.txt --out-dir data
+```
+It writes `data/train.bin` and `data/val.bin` (token ids as raw uint16 little-endian; the last 10% of the text is validation) and `data/meta.json` (the vocabulary, `itos`, and token counts). `src/data.hpp` loads a `.bin` file and samples random (B, T) batches of inputs and next-token targets.
+
 ## Compile check without a GPU
 ```bash
 bash projects/minigpt-cuda/tools/cuda-check.sh
