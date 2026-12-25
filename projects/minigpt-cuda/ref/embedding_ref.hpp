@@ -1,4 +1,5 @@
-// CPU reference for the embedding forward pass: three plain nested loops, no index tricks.
+// CPU references for the embedding forward and backward passes: plain nested loops, no index
+// tricks, no atomics.
 #pragma once
 #include <cstdint>
 #include <limits>
@@ -21,4 +22,23 @@ inline std::vector<float> embedding_forward_ref(const std::vector<int32_t>& toke
     }
   }
   return out;
+}
+
+// Backward, accumulating like the kernel: walks the batch in order and adds each dout row to
+// the dwte row of its id (skipped when the id is outside [0, V)) and to the dwpe row of its
+// position. One sequential FP32 sum per element, in (b, t) order.
+inline void embedding_backward_ref(std::vector<float>& dwte, std::vector<float>& dwpe,
+                                   const std::vector<float>& dout,
+                                   const std::vector<int32_t>& tokens, int B, int T, int C,
+                                   int V) {
+  for (int b = 0; b < B; ++b) {
+    for (int t = 0; t < T; ++t) {
+      int32_t tok = tokens[(size_t)b * T + t];
+      const float* g = &dout[((size_t)b * T + t) * C];
+      for (int c = 0; c < C; ++c) {
+        if (tok >= 0 && tok < V) dwte[(size_t)tok * C + c] += g[c];
+        dwpe[(size_t)t * C + c] += g[c];
+      }
+    }
+  }
 }
