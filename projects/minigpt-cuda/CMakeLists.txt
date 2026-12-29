@@ -39,6 +39,15 @@ foreach(src ${BENCH_SOURCES})
   minigpt_executable(${name} ${src})
 endforeach()
 
+# Optional cuBLAS baseline for the register-tiled matmul benchmark (Day 10). Off by default so
+# the project needs nothing beyond the CUDA runtime: cmake -B build -DMINIGPT_WITH_CUBLAS=ON
+option(MINIGPT_WITH_CUBLAS "Add a cuBLAS SGEMM baseline to bench_matmul_regtiled" OFF)
+if(MINIGPT_WITH_CUBLAS AND TARGET bench_matmul_regtiled)
+  find_package(CUDAToolkit REQUIRED)
+  target_compile_definitions(bench_matmul_regtiled PRIVATE MINIGPT_WITH_CUBLAS)
+  target_link_libraries(bench_matmul_regtiled PRIVATE CUDA::cublas)
+endif()
+
 # Programs added later in the roadmap.
 foreach(prog train sample)
   if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/${prog}.cu)
