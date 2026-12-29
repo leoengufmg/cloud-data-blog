@@ -6,6 +6,9 @@
 // Tiled: still one thread per output, but a 32 x 32 block of threads first copies a 32 x 32
 // tile of a and of b into shared memory, then every thread reads its 32 terms from there.
 // Each value loaded from global memory is used by 32 threads instead of one.
+// RegTiled: each thread computes a 4 x 4 block of out in registers. A 16 x 16 block of threads
+// covers 64 x 64 outputs and walks k in steps of 16. Per k step a thread reads 4 values of a and
+// 4 of b from shared memory and does 16 multiply-adds: 2 per shared read instead of 0.5.
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -18,7 +21,7 @@ constexpr int kBlockX = 32;  // columns per block: one warp across a row
 constexpr int kBlockY = 8;   // rows per block: 256 threads in total
 constexpr int kMaxGridY = 65535;
 constexpr int kTile = 32;    // tiled kernel: 32 x 32 outputs per block, 32 x 32 threads
-static_assert(kTile == kBlockX, "both kernels cover 32 columns per block: one grid_x for both");
+static_assert(kTile == kBlockX, "Naive and Tiled cover 32 columns per block: one grid_x for both");
 
 __global__ void matmul_naive_kernel(float* out, const float* a, const float* b,
                                     const float* bias, int M, int K, int N) {
@@ -65,11 +68,108 @@ __global__ void __launch_bounds__(kTile * kTile)
   }
 }
 
+// Register-tiled kernel. Block tile 64 x 64 of out, k step 16, 4 x 4 outputs per thread.
+constexpr int kRtBM = 64;                   // rows of out per block
+constexpr int kRtBN = 64;                   // columns of out per block
+constexpr int kRtBK = 16;                   // k per tile step
+constexpr int kRtTM = 4;                    // rows of out per thread
+constexpr int kRtTN = 4;                    // columns of out per thread
+constexpr int kRtTX = kRtBN / kRtTN;        // 16 threads across
+constexpr int kRtTY = kRtBM / kRtTM;        // 16 threads down
+constexpr int kRtThreads = kRtTX * kRtTY;   // 256
+constexpr int kRtAStride = kRtBM + 2;       // a_tile row length: 66, see the bank note below
+static_assert(kRtBM * kRtBK == 4 * kRtThreads, "one float4 of a per thread per step");
+static_assert(kRtBK * kRtBN == 4 * kRtThreads, "one float4 of b per thread per step");
+
+// Reads x[r, c..c+3] of a rows x cols row-major matrix, with 0 for elements outside it.
+// kVec: cols % 4 == 0, c % 4 == 0 and x 16-byte aligned, so the 4 floats are either all inside
+// or all outside the matrix and form one aligned float4: a single 16-byte load.
+template <bool kVec>
+__device__ __forceinline__ float4 load4(const float* x, int64_t r, int64_t c, int64_t rows,
+                                        int64_t cols) {
+  if constexpr (kVec) {
+    if (r < rows && c < cols) return *reinterpret_cast<const float4*>(x + r * cols + c);
+    return make_float4(0.f, 0.f, 0.f, 0.f);
+  } else {
+    float v[4];
+#pragma unroll
+    for (int i = 0; i < 4; ++i) v[i] = (r < rows && c + i < cols) ? x[r * cols + c + i] : 0.f;
+    return make_float4(v[0], v[1], v[2], v[3]);
+  }
+}
+
+// Thread (tx, ty) owns rows row0 + ty + 16 * i and columns col0 + tx + 16 * j, i, j in 0..3.
+// Strided ownership (not 4 adjacent rows and columns) keeps the shared-memory reads of a warp
+// on consecutive addresses. Like the tiled kernel: no early return, a uniform k loop, zeros
+// outside the matrix, so every thread reaches both __syncthreads of every step.
+template <bool kVec>
+__global__ void __launch_bounds__(kRtThreads)
+    matmul_regtiled_kernel(float* out, const float* a, const float* b, const float* bias, int M,
+                           int K, int N) {
+  // a_tile is stored transposed: a_tile[k][i] = a[row0 + i, k0 + k], so the 4 values of a a
+  // thread needs for one k sit in one row of a_tile, like the 4 values of b in b_tile.
+  // Bank note (bank = float index % 32; a warp is two values of ty and 16 of tx):
+  //   a_tile store [c4 + q][r] (r = 0..7, c4 = 0, 4, 8, 12): bank = (2 * (c4 + q) + r) % 32,
+  //     32 distinct banks thanks to the row length 66. With 64 it would be r: 4-way conflict.
+  //   a_tile read [k][ty + 16i]: two addresses (two ty), adjacent banks; else broadcast.
+  //   b_tile read [k][tx + 16j]: 16 consecutive floats, each shared by the two ty: broadcast.
+  //   b_tile store: one float4 per thread, the warp covers 512 contiguous bytes: no conflict.
+  __shared__ float a_tile[kRtBK][kRtAStride];
+  __shared__ __align__(16) float b_tile[kRtBK][kRtBN];  // b_tile[k][j] = b[k0 + k, col0 + j]
+  const int tx = threadIdx.x, ty = threadIdx.y;
+  const int tid = ty * kRtTX + tx;
+  const int64_t row0 = (int64_t)blockIdx.y * kRtBM, col0 = (int64_t)blockIdx.x * kRtBN;
+  // Loader roles. a: 64 rows x 4 chunks of 4 k; a warp reads 8 rows x 64 contiguous bytes.
+  // b: 16 rows x 16 chunks of 4 columns; a warp reads 2 rows x 256 contiguous bytes.
+  const int a_r = tid / 4, a_c = (tid % 4) * 4;
+  const int b_r = tid / 16, b_c = (tid % 16) * 4;
+
+  float acc[kRtTM][kRtTN] = {};
+  for (int64_t k0 = 0; k0 < K; k0 += kRtBK) {
+    const float4 av = load4<kVec>(a, row0 + a_r, k0 + a_c, M, K);
+    const float4 bv = load4<kVec>(b, k0 + b_r, col0 + b_c, K, N);
+    a_tile[a_c + 0][a_r] = av.x;
+    a_tile[a_c + 1][a_r] = av.y;
+    a_tile[a_c + 2][a_r] = av.z;
+    a_tile[a_c + 3][a_r] = av.w;
+    *reinterpret_cast<float4*>(&b_tile[b_r][b_c]) = bv;
+    __syncthreads();  // both tiles complete before anyone reads them
+#pragma unroll
+    for (int k = 0; k < kRtBK; ++k) {
+      float af[kRtTM], bf[kRtTN];  // 8 shared-memory reads feed 16 multiply-adds
+#pragma unroll
+      for (int i = 0; i < kRtTM; ++i) af[i] = a_tile[k][ty + i * kRtTY];
+#pragma unroll
+      for (int j = 0; j < kRtTN; ++j) bf[j] = b_tile[k][tx + j * kRtTX];
+#pragma unroll
+      for (int i = 0; i < kRtTM; ++i)
+#pragma unroll
+        for (int j = 0; j < kRtTN; ++j) acc[i][j] += af[i] * bf[j];
+    }
+    __syncthreads();  // everyone done reading before the next step overwrites the tiles
+  }
+#pragma unroll
+  for (int i = 0; i < kRtTM; ++i) {
+    const int64_t m = row0 + ty + i * kRtTY;
+#pragma unroll
+    for (int j = 0; j < kRtTN; ++j) {
+      const int64_t n = col0 + tx + j * kRtTX;
+      if (m < M && n < N) out[m * N + n] = bias ? acc[i][j] + bias[n] : acc[i][j];
+    }
+  }
+}
+
 }  // namespace
+
+bool matmul_regtiled_vector_loads(const float* a, const float* b, int K, int N) {
+  return K % 4 == 0 && N % 4 == 0 && reinterpret_cast<uintptr_t>(a) % 16 == 0 &&
+         reinterpret_cast<uintptr_t>(b) % 16 == 0;
+}
 
 void matmul_forward(float* out, const float* a, const float* b, const float* bias, int M, int K,
                     int N, MatmulKernel kernel) {
-  if (kernel != MatmulKernel::Naive && kernel != MatmulKernel::Tiled) {
+  if (kernel != MatmulKernel::Naive && kernel != MatmulKernel::Tiled &&
+      kernel != MatmulKernel::RegTiled) {
     std::fprintf(stderr, "matmul_forward: unknown MatmulKernel\n");
     std::exit(EXIT_FAILURE);
   }
@@ -83,9 +183,12 @@ void matmul_forward(float* out, const float* a, const float* b, const float* bia
     std::exit(EXIT_FAILURE);
   }
   // Rows of out per block: grid.y is at most 65,535, so this sets the largest M.
-  const int rows_per_block = kernel == MatmulKernel::Tiled ? kTile : kBlockY;
+  const int rows_per_block = kernel == MatmulKernel::RegTiled ? kRtBM
+                             : kernel == MatmulKernel::Tiled  ? kTile
+                                                              : kBlockY;
+  const int cols_per_block = kernel == MatmulKernel::RegTiled ? kRtBN : kBlockX;  // kTile == kBlockX
   // 64-bit ceil-div: N + 31 would overflow an int for N close to INT_MAX.
-  const int64_t grid_x = ((int64_t)N + kBlockX - 1) / kBlockX;  // kTile == kBlockX
+  const int64_t grid_x = ((int64_t)N + cols_per_block - 1) / cols_per_block;
   const int64_t grid_y = ((int64_t)M + rows_per_block - 1) / rows_per_block;
   if (grid_y > kMaxGridY) {
     std::fprintf(stderr, "matmul_forward: M = %d is too large for the grid (max %d)\n", M,
@@ -93,7 +196,13 @@ void matmul_forward(float* out, const float* a, const float* b, const float* bia
     std::exit(EXIT_FAILURE);
   }
   const dim3 grid((unsigned int)grid_x, (unsigned int)grid_y);
-  if (kernel == MatmulKernel::Tiled)
+  if (kernel == MatmulKernel::RegTiled) {
+    const dim3 block(kRtTX, kRtTY);
+    if (matmul_regtiled_vector_loads(a, b, K, N))
+      matmul_regtiled_kernel<true><<<grid, block>>>(out, a, b, bias, M, K, N);
+    else
+      matmul_regtiled_kernel<false><<<grid, block>>>(out, a, b, bias, M, K, N);
+  } else if (kernel == MatmulKernel::Tiled)
     matmul_tiled_kernel<<<grid, dim3(kTile, kTile)>>>(out, a, b, bias, M, K, N);
   else
     matmul_naive_kernel<<<grid, dim3(kBlockX, kBlockY)>>>(out, a, b, bias, M, K, N);
