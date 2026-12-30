@@ -9,6 +9,8 @@
 // RegTiled: each thread computes a 4 x 4 block of out in registers. A 16 x 16 block of threads
 // covers 64 x 64 outputs and walks k in steps of 16. Per k step a thread reads 4 values of a and
 // 4 of b from shared memory and does 16 multiply-adds: 2 per shared read instead of 0.5.
+// Backward (Day 11): da = dout · bᵀ and db = aᵀ · dout reuse the forward kernels on transposed
+// copies made by a shared-memory transpose kernel; dbias is a column-sum kernel.
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -159,6 +161,58 @@ __global__ void __launch_bounds__(kRtThreads)
   }
 }
 
+// ---- Backward pass helpers (Day 11) ----
+
+constexpr int kTrTile = 32;  // transpose: 32 x 32 tile per block
+constexpr int kTrRows = 8;   // 32 x 8 threads, each moves 4 elements of the tile
+
+// out (cols, rows) = in (rows, cols)ᵀ. Block (bx, by) moves the tile at rows by*32..,
+// columns bx*32.. of in. Read phase: a warp is one row of the tile, 32 consecutive columns of
+// in: coalesced. Write phase: a warp writes 32 consecutive columns of out (= rows of in):
+// coalesced too. The transpose itself happens in shared memory, between the two phases.
+__global__ void __launch_bounds__(kTrTile * kTrRows)
+    transpose_kernel(float* out, const float* in, int rows, int cols) {
+  // Row length 33, not 32: the write phase reads a column, tile[tx][i], whose bank would be
+  // (32 * tx + i) % 32 = i for every thread of the warp (32-way conflict). With 33 it is
+  // (33 * tx + i) % 32 = (tx + i) % 32: 32 distinct banks.
+  __shared__ float tile[kTrTile][kTrTile + 1];
+  const int tx = threadIdx.x, ty = threadIdx.y;
+  const int64_t r0 = (int64_t)blockIdx.y * kTrTile, c0 = (int64_t)blockIdx.x * kTrTile;
+  for (int i = ty; i < kTrTile; i += kTrRows) {
+    const int64_t r = r0 + i, c = c0 + tx;
+    if (r < rows && c < cols) tile[i][tx] = in[r * cols + c];
+  }
+  __syncthreads();  // reached by every thread: the bounds checks only guard memory accesses
+  for (int i = ty; i < kTrTile; i += kTrRows) {
+    const int64_t r = r0 + tx, c = c0 + i;  // out[c, r] = in[r, c] = tile[tx][i]
+    if (r < rows && c < cols) out[c * rows + r] = tile[tx][i];
+  }
+}
+
+constexpr int kBiasX = 32;  // bias gradient: 32 columns per block, one warp across them
+constexpr int kBiasY = 8;   // 8 rows of threads split the M rows, then combine
+
+// dbias[n] = sum over m of dout[m, n]. Thread (tx, ty) sums rows ty, ty + 8, ty + 16, ... of
+// column n in FP32; the 8 partial sums of a column are then added by thread ty == 0. A warp
+// (one ty) reads 32 consecutive floats of one row: coalesced. Deterministic: no atomics, the
+// order of additions is fixed for given M and N.
+__global__ void __launch_bounds__(kBiasX * kBiasY)
+    bias_backward_kernel(float* dbias, const float* dout, int M, int N) {
+  __shared__ float partial[kBiasY][kBiasX];
+  const int tx = threadIdx.x, ty = threadIdx.y;
+  const int64_t n = (int64_t)blockIdx.x * kBiasX + tx;
+  float acc = 0.f;
+  if (n < N)
+    for (int64_t m = ty; m < M; m += kBiasY) acc += dout[m * N + n];
+  partial[ty][tx] = acc;
+  __syncthreads();  // outside the n < N branch: every thread of the block reaches it
+  if (ty == 0 && n < N) {
+    float sum = 0.f;
+    for (int i = 0; i < kBiasY; ++i) sum += partial[i][tx];
+    dbias[n] = sum;
+  }
+}
+
 }  // namespace
 
 bool matmul_regtiled_vector_loads(const float* a, const float* b, int K, int N) {
@@ -207,4 +261,65 @@ void matmul_forward(float* out, const float* a, const float* b, const float* bia
   else
     matmul_naive_kernel<<<grid, dim3(kBlockX, kBlockY)>>>(out, a, b, bias, M, K, N);
   CUDA_CHECK_LAUNCH();
+}
+
+static void matmul_fail(const char* msg) {
+  std::fprintf(stderr, "%s\n", msg);
+  std::exit(EXIT_FAILURE);
+}
+
+void matmul_transpose(float* out, const float* in, int rows, int cols) {
+  if (rows < 0 || cols < 0) matmul_fail("matmul_transpose: sizes must be >= 0");
+  if (rows == 0 || cols == 0) return;
+  if (!out || !in) matmul_fail("matmul_transpose: out and in must be non-null");
+  const int64_t grid_x = ((int64_t)cols + kTrTile - 1) / kTrTile;
+  const int64_t grid_y = ((int64_t)rows + kTrTile - 1) / kTrTile;
+  if (grid_y > kMaxGridY) matmul_fail("matmul_transpose: too many rows for the grid");
+  transpose_kernel<<<dim3((unsigned int)grid_x, (unsigned int)grid_y), dim3(kTrTile, kTrRows)>>>(
+      out, in, rows, cols);
+  CUDA_CHECK_LAUNCH();
+}
+
+void matmul_bias_backward(float* dbias, const float* dout, int M, int N) {
+  if (M < 0 || N < 0) matmul_fail("matmul_bias_backward: sizes must be >= 0");
+  if (N == 0) return;
+  if (!dbias || (M > 0 && !dout))
+    matmul_fail("matmul_bias_backward: dbias and dout must be non-null");
+  const int64_t grid_x = ((int64_t)N + kBiasX - 1) / kBiasX;
+  bias_backward_kernel<<<(unsigned int)grid_x, dim3(kBiasX, kBiasY)>>>(dbias, dout, M, N);
+  CUDA_CHECK_LAUNCH();
+}
+
+size_t matmul_backward_scratch_floats(int M, int K, int N) {
+  if (M < 0 || K < 0 || N < 0) matmul_fail("matmul_backward_scratch_floats: sizes must be >= 0");
+  const size_t bt = (size_t)K * N, at = (size_t)M * K;
+  return bt > at ? bt : at;
+}
+
+void matmul_backward(float* da, float* db, float* dbias, const float* dout, const float* a,
+                     const float* b, int M, int K, int N, float* scratch, MatmulKernel kernel) {
+  if (kernel != MatmulKernel::Naive && kernel != MatmulKernel::Tiled &&
+      kernel != MatmulKernel::RegTiled)
+    matmul_fail("matmul_backward: unknown MatmulKernel");
+  if (M < 0 || K < 0 || N < 0) matmul_fail("matmul_backward: sizes must be >= 0");
+  const bool want_da = da && M > 0 && K > 0;  // da has M * K elements
+  const bool want_db = db && K > 0 && N > 0;  // db has K * N elements
+  // Inputs each gradient reads. An empty sum (N == 0 for da, M == 0 for db) reads nothing.
+  if (((want_da && N > 0) || (want_db && M > 0) || (dbias && M > 0 && N > 0)) && !dout)
+    matmul_fail("matmul_backward: dout must be non-null");
+  if (want_da && N > 0 && (!b || !scratch))
+    matmul_fail("matmul_backward: da needs b and scratch");
+  if (want_db && M > 0 && (!a || !scratch))
+    matmul_fail("matmul_backward: db needs a and scratch");
+  // Everything below runs on the default stream, in order, so scratch can be reused: the
+  // transpose of a cannot start before the da matmul has finished reading bᵀ.
+  if (want_da) {
+    matmul_transpose(scratch, b, K, N);                            // scratch = bᵀ (N, K)
+    matmul_forward(da, dout, scratch, nullptr, M, N, K, kernel);  // (M, N) · (N, K)
+  }
+  if (want_db) {
+    matmul_transpose(scratch, a, M, K);                            // scratch = aᵀ (K, M)
+    matmul_forward(db, scratch, dout, nullptr, K, M, N, kernel);  // (K, M) · (M, N)
+  }
+  if (dbias) matmul_bias_backward(dbias, dout, M, N);
 }
