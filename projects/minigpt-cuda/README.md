@@ -39,6 +39,7 @@ ctest --test-dir build --output-on-failure   # all tests
 - Run benchmarks on an otherwise idle GPU, and run them twice: numbers that change a lot between runs are not yet worth reporting.
 - `bench_matmul_regtiled` can also time cuBLAS SGEMM as a baseline. It is off by default, so nothing beyond the CUDA runtime is needed; turn it on with `cmake -B build -DCMAKE_BUILD_TYPE=Release -DMINIGPT_WITH_CUBLAS=ON`.
 - `bench_matmul_backward` times the matmul backward pass next to the forward pass, and each of its parts (two transposes, two matmuls, the bias column sum), at the GPT-2 small layer shapes.
+- `bench_gelu` times GELU forward and backward, plain and with the fused bias, at GPT-2 small's MLP activation size (8 x 1024 tokens x 3072 features). Read GB/s: GELU is limited by memory bandwidth.
 
 ## Prepare a dataset
 Any UTF-8 text file can be turned into training data with the character-level tokenizer (Python 3, standard library only):
